@@ -697,7 +697,7 @@ function renderTabs(){
   const nav=$("#tabs"); nav.innerHTML="";
   const items=[["start","Übersicht"],...MODULES.map(m=>["modul-"+m.n,"Modul "+m.n]),["konzept","Konzept & Standards"]];
   items.forEach(([id,label])=>{
-    const sel = route===id || (route.startsWith("theorie-w1") && id==="modul-1");
+    const lk=keyOf(route); const sel = route===id || (!!lk && LESSON[lk] && id==="modul-"+moduleOf(+lk.split("-")[0].slice(1)).n);
     nav.append(h("button",{class:"tab",role:"tab","aria-selected":String(sel),onclick:()=>go(id)},label));
   });
 }
@@ -1239,6 +1239,269 @@ WID.timer=(st)=>{
   return [h("div",{class:"ctrl"},h("div",{style:"display:grid"},clock,phase),h("div",{class:"row"},startB,reset)), bar, msg];
 };
 
+/* ---------- Modul 2: Diagramme ---------- */
+function mapFig(nodes,label){
+  const w=136,hh=54,gx=20; let o="";
+  nodes.forEach(([n,wk],i)=>{
+    const row=i<4?0:1, col=i%4, x=gx+col*(w+22), y=row?130:24;
+    const cls = i===0?"amb": i===nodes.length-1?"acc":"soft", last=i===nodes.length-1;
+    o+=SV.r(x,y,w,hh,cls,8)+SV.t(x+w/2,y+24,n.replace(/&/g,"&amp;"),last?"ink small":"b small","middle")+SV.t(x+w/2,y+41,wk,last?"ink small":"sm mono","middle");
+    if(col<3 && i<nodes.length-1) o+=SV.arr(x+w+2,y+hh/2,x+w+20,y+hh/2);
+  });
+  const xr=gx+3*(w+22)+w/2;
+  o+=`<path class="arrow" d="M${xr},${24+hh+2} V104 H${gx+w/2} V126"/><polygon class="arrowhead" points="${gx+w/2},128 ${gx+w/2-5},120 ${gx+w/2+5},120"/>`;
+  return SV.svg(640,200,label,o);
+}
+FIG.conceptMap2=()=>mapFig([["Bildformate","W06"],["Datei = Kopf + Daten","W06"],["Verlustfrei / -behaftet","W07"],["Einsparung in %","W07"],["JPEG-Qualität","W08"],["Speichermedien","W09"],["Backup 3-2-1","W09"],["Storage Calculator","W09–10"]],
+  "Modul 2 im Überblick: Bildformate, Aufbau einer Datei, Komprimierung, Einsparung, JPEG-Qualität, Speichermedien, Backup, Storage Calculator");
+
+FIG.fileAnatomy=()=>{
+  const segs=[["Kopf","Format, Breite, Höhe","sunkf",90],["Metadaten (EXIF)","Kamera, Blende, Zeit, Datum","amb",170],["Vorschau","kleines Bild","sunkf",100],["Bilddaten","komprimierte Pixel: fast die ganze Datei","soft",240]];
+  let o=SV.t(20,24,"DSC_0001.JPG · 9,8 MB","b")+SV.t(620,24,"Anfang der Datei: FF D8 FF E1 …","sm mono","end"), x=20;
+  segs.forEach(([t,s,c,w],i)=>{ o+=SV.r(x,40,w-4,52,c,6)+SV.t(x+10,71,t,"b small")+SV.t(x+4,i%2?134:114,s,"sm"); x+=w; });
+  o+=`<path class="lead" d="M20,150 H376"/>`+SV.t(20,168,"Informationen über das Bild","sm")+`<path class="lead" d="M380,150 H616"/>`+SV.t(616,168,"das Bild selbst","sm","end");
+  return SV.svg(640,180,"Aufbau einer JPEG-Datei: Kopf, Metadaten, Vorschaubild und die komprimierten Bilddaten",o);
+};
+
+FIG.formatTree=()=>{
+  let o=SV.r(220,14,200,44,"sunkf",8)+SV.t(320,41,"Wofür brauchst du das Bild?","b small","middle");
+  const br=[[20,"Weiterbearbeiten","RAW (Kamera)","TIFF (Archiv)","amb"],[230,"Grafik, Logo, Transparenz","PNG","verlustfrei","soft"],[440,"Zeigen, teilen, Web","JPEG · WebP · HEIC","klein, verlustbehaftet","soft"]];
+  br.forEach(([x,q,a,b,c])=>{ o+=SV.arr(320,60,x+90,98)+SV.t(x+90,118,q,"sm","middle")+SV.r(x,130,180,64,c,8)+SV.t(x+90,156,a,"b","middle")+SV.t(x+90,176,b,"sm","middle"); });
+  return SV.svg(640,206,"Entscheidungshilfe: zum Weiterbearbeiten RAW oder TIFF, für Grafiken PNG, zum Zeigen JPEG, WebP oder HEIC",o);
+};
+
+FIG.absref=()=>{
+  const x=[20,150,250], w=[130,100,200], rh=28; let o="";
+  ["A · Format","B · MB","C · Einsparung"].forEach((t,i)=>{ o+=SV.r(x[i],16,w[i],24,"hdr")+SV.t(x[i]+8,33,t,"small"); });
+  o+=SV.r(x[0],40,w[0],rh,"cellbg")+SV.t(x[0]+8,59,"unkomprimiert","small")+SV.r(x[1],40,w[1],rh,"amb")+SV.t(x[1]+w[1]-8,59,"72","mono small","end")+SV.r(x[2],40,w[2],rh,"cellbg");
+  [["PNG",32,4],["JPEG",9.8,5],["WebP",6,6]].forEach(([f,v,n],r)=>{
+    const y=78+r*rh;
+    o+=SV.r(x[0],y,w[0],rh,"cellbg")+SV.t(x[0]+8,y+19,f,"small")+SV.r(x[1],y,w[1],rh,"cellbg")+SV.t(x[1]+w[1]-8,y+19,String(v).replace(".",","),"mono small","end");
+    o+=SV.r(x[2],y,w[2],rh,r===0?"soft":"cellbg")+`<text x="${x[2]+8}" y="${y+19}" class="mono small">=1-B<tspan class="acct">${n}</tspan>/<tspan class="ambt">$B$2</tspan></text>`;
+  });
+  o+=`<path class="lead" d="M${x[1]+w[1]},54 H${x[2]+w[2]+14} V92"/>`;
+  const lx=480;
+  o+=SV.t(lx,70,"$B$2 bleibt fest","ambt")+SV.t(lx,86,"zeigt immer auf das Original","sm")+SV.t(lx,120,"B4 → B5 → B6","acct")+SV.t(lx,136,"wandert beim Kopieren mit","sm");
+  return SV.svg(640,170,"Absolute Bezüge: Beim Kopieren nach unten wandert B4 mit, $B$2 bleibt fest",o);
+};
+
+FIG.artifacts=()=>{
+  let o=""; const X=[20,175,330,485], S=128;
+  // 1 Blöcke
+  const g1=[[.25,.4,.55,.7],[.35,.5,.65,.8],[.45,.6,.75,.9],[.55,.7,.85,1]];
+  g1.forEach((row,r)=>row.forEach((a,c)=>{ o+=`<rect x="${X[0]+c*32}" y="${20+r*32}" width="32" height="32" class="acc" opacity="${a.toFixed(2)}"/>`; }));
+  // 2 Farbsäume
+  o+=SV.r(X[1],20,S,S,"sunkf",4);
+  for(let k=3;k>=1;k--) o+=`<line x1="${X[1]+64-k*7}" y1="22" x2="${X[1]+64-k*7}" y2="${20+S-2}" class="light" opacity="${(0.25*k/3+0.1).toFixed(2)}" stroke-width="3"/>`;
+  o+=SV.r(X[1]+64,20,64,S,"acc",0);
+  // 3 Stufen im Verlauf
+  for(let i=0;i<6;i++) o+=`<rect x="${X[2]}" y="${20+i*S/6}" width="${S}" height="${(S/6+.5).toFixed(1)}" class="amb" style="opacity:${(0.2+i*0.16).toFixed(2)};stroke:none"/>`;
+  // 4 Detailverlust
+  o+=SV.r(X[3],20,S,S,"soft",4);
+  for(let i=0;i<14;i++) o+=`<line x1="${X[3]+4+i*4.3}" y1="26" x2="${X[3]+4+i*4.3}" y2="${20+S-6}" class="axis" opacity=".55"/>`;
+  o+=SV.l(X[3]+S/2,20,X[3]+S/2,20+S,"dash");
+  const lab=[["Blöcke","8×8-Raster wird sichtbar"],["Farbsäume","Schatten an harten Kanten"],["Stufen","Verläufe in Bändern"],["Detailverlust","feine Linien verschwinden"]];
+  lab.forEach(([a,b],i)=>{ o+=SV.t(X[i]+S/2,170,a,"b","middle")+SV.t(X[i]+S/2,186,b,"sm","middle"); });
+  return SV.svg(640,196,"Vier typische JPEG-Artefakte schematisch: Blöcke, Farbsäume, Stufen im Verlauf, Detailverlust",o);
+};
+
+const QDATA=[[100,12.4],[90,6.8],[80,4.6],[60,3.1],[40,2.3],[20,1.5],[10,1.1]];
+FIG.qualityCurve=()=>{
+  const x0=60,y0=210,x1=600,y1=24, X=q=>x0+(q-10)/90*(x1-x0), Y=v=>y0-v/14*(y0-y1); let o="";
+  [0,2,4,6,8,10,12,14].forEach(v=>{ o+=SV.l(x0,Y(v),x1,Y(v),"grid")+SV.t(x0-10,Y(v)+4,v,"sm mono","end"); });
+  [10,20,40,60,80,90,100].forEach(q=>{ o+=SV.t(X(q),y0+18,q,"sm mono","middle"); });
+  o+=`<path class="axis" d="M${x0},${y1-6} V${y0} H${x1+10}"/>`;
+  const pts=QDATA.slice().reverse().map(([q,v])=>`${X(q).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+  o+=`<polyline class="step" points="${pts}"/>`;
+  QDATA.forEach(([q,v])=>{ o+=`<circle cx="${X(q).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="4" class="acc"/>`; });
+  o+=SV.t(x1+10,y0+34,"JPEG-Qualität →","","end")+SV.t(x0-10,y1-12,"MB","","end");
+  o+=`<path class="lead" d="M${X(90)},${Y(6.8)-8} C${X(90)-10},${Y(10)} ${X(70)},${Y(11)} ${X(62)},${Y(11)}"/>`;
+  o+=SV.t(X(60)-4,Y(11.6),"100 → 90: halb so gross,","b small","end")+SV.t(X(60)-4,Y(11.6)+16,"von Auge kaum zu sehen","sm","end");
+  return SV.svg(640,250,"Dateigrösse eines Fotos bei verschiedenen JPEG-Qualitätsstufen: oben steil, unten flach",o);
+};
+
+FIG.storageInside=()=>{
+  let o=`<circle cx="130" cy="96" r="70" class="sunkf"/><circle cx="130" cy="96" r="12" class="dev"/><circle cx="130" cy="96" r="48" class="lead"/><circle cx="130" cy="96" r="30" class="lead"/>`;
+  o+=`<path class="wall" d="M250,40 L170,88"/><circle cx="250" cy="40" r="7" class="dev"/><circle cx="170" cy="88" r="4" class="f-light"/>`;
+  o+=`<path class="arrow" d="M58,40 A90,90 0 0 1 120,14"/><polygon class="arrowhead" points="120,14 110,10 112,20"/>`;
+  o+=SV.t(150,196,"Festplatte (HDD)","b","middle")+SV.t(150,212,"Scheibe dreht sich, Lesekopf fährt hin und her","sm","middle");
+  o+=SV.r(380,40,220,112,"soft",8);
+  for(let r=0;r<2;r++) for(let c=0;c<4;c++) o+=SV.r(396+c*50,56+r*44,40,34,"acc",3);
+  o+=SV.r(594,80,12,32,"dev",2);
+  o+=SV.t(490,196,"SSD und Speicherkarte","b","middle")+SV.t(490,212,"Flash-Chips speichern Ladung, nichts bewegt sich","sm","middle");
+  return SV.svg(640,222,"Links eine Festplatte mit drehender Scheibe und Lesekopf, rechts eine SSD mit Flash-Chips ohne bewegliche Teile",o);
+};
+
+FIG.backup321=()=>{
+  const cols=[["3","Kopien","Original + 2 Sicherungen"],["2","Medien","z. B. SSD und externe Festplatte"],["1","ausser Haus","Cloud oder bei Verwandten"]]; let o="";
+  cols.forEach(([n,t,s],i)=>{
+    const x=20+i*210;
+    o+=SV.r(x,16,190,170,i===2?"amb":"soft",12)+`<circle cx="${x+95}" cy="66" r="32" class="acc"/>`+SV.t(x+95,77,n,"ink","middle").replace('class="ink"','class="ink" style="font-size:30px"');
+    o+=SV.t(x+95,128,t,"b","middle")+SV.t(x+95,150,s,"sm","middle");
+  });
+  return SV.svg(640,196,"Backup-Regel 3-2-1: 3 Kopien, auf 2 verschiedenen Medien, 1 davon ausser Haus",o);
+};
+
+FIG.wennLogic=()=>{
+  let o=`<polygon class="sunkf" points="200,20 330,70 200,120 70,70"/>`+SV.t(200,66,"Bedarf ≤ Kapazität?","b small","middle")+SV.t(200,84,"B8 &lt;= B5","sm mono","middle");
+  o+=SV.arr(330,70,410,40)+SV.t(370,44,"ja","acct","middle")+SV.r(412,18,190,44,"soft",8)+SV.t(507,45,"«reicht»","b","middle");
+  o+=SV.arr(330,70,410,100)+SV.t(370,104,"nein","ambt","middle")+SV.r(412,80,190,44,"amb",8)+SV.t(507,107,"«reicht nicht»","b","middle");
+  o+=SV.t(20,160,"=WENN(B8<=B5;\"reicht\";\"reicht nicht\")".replace("<","&lt;"),"mono");
+  o+=SV.t(20,180,"WENN( Bedingung ; dann ; sonst )","sm mono");
+  return SV.svg(640,196,"Die WENN-Funktion als Entscheidung: Ist der Bedarf kleiner oder gleich der Kapazität, steht «reicht», sonst «reicht nicht»",o);
+};
+
+FIG.consultPlan=()=>{
+  const segs=[[0,60,"Bedarf klären","amb"],[60,180,"Optionen zeigen","soft"],[180,255,"Empfehlung","acc"],[255,300,"Fragen","sunkf"]];
+  const x0=20, W=600, k=W/300; let o="";
+  segs.forEach(([a,b,n,c],i)=>{ const x=x0+a*k, w=(b-a)*k; o+=SV.r(x,50,w,40,c,3)+SV.t(x+w/2, i%2?112:38, n, "b", "middle"); });
+  [0,60,120,180,240,300].forEach(s=>{ const x=x0+s*k; o+=SV.l(x,92,x,100,"axis")+SV.t(x,124,`${s/60}:00`,"sm mono","middle"); });
+  o+=SV.t(x0,148,"1:00 Fragen stellen · 2:00 Calculator live · 1:15 Empfehlung begründen · 0:45 Rückfragen","sm");
+  return SV.svg(640,160,"Zeitplan für ein 5-Minuten-Beratungsgespräch: Bedarf klären, Optionen zeigen, Empfehlung, Fragen",o);
+};
+
+/* ---------- Modul 2: Experimente ---------- */
+function timerWidget(st,segs,total,overMsg){
+  st.t??=0; st.run=false;
+  const bar=h("div",{class:"timerbar","aria-hidden":"true"}), needle=h("i",{class:"needle"}), clock=h("span",{class:"big"}), phase=h("span",{class:"phase"}), msg=h("p",{class:"fb"});
+  const spans=segs.map(([a,b,n,c])=>{ const s=h("span",{style:`width:${(b-a)/total*100}%;background:${c}`}); bar.append(s); return s; }); bar.append(needle);
+  const startB=h("button",{class:"btn primary",onclick:()=>{ st.run=!st.run; startB.textContent=st.run?"Pause":"Start"; if(st.run){ const t0=Date.now()-st.t*1000; clearInterval(timerHandle); timerHandle=setInterval(()=>{ st.t=(Date.now()-t0)/1000; draw(); },250);} else clearInterval(timerHandle); }},"Start");
+  const reset=h("button",{class:"btn",onclick:()=>{ st.run=false; clearInterval(timerHandle); st.t=0; startB.textContent="Start"; draw(); }},"Zurücksetzen");
+  function draw(){
+    const t=st.t, s=Math.floor(t); clock.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+    needle.style.left=`calc(${Math.min(t,total)/total*100}% - 1px)`;
+    const i=segs.findIndex(([a,b])=>t>=a&&t<b); spans.forEach((sp,k)=>sp.classList.toggle("on",k===i));
+    phase.textContent= t>=total ? "Zeit abgelaufen" : segs[i][2];
+    msg.textContent= t>=total ? overMsg : `Noch ${Math.ceil(segs[i][1]-t)} s in diesem Teil.`;
+  }
+  draw();
+  return [h("div",{class:"ctrl"},h("div",{style:"display:grid"},clock,phase),h("div",{class:"row"},startB,reset)), bar, msg];
+}
+WID.timer5=(st)=>timerWidget(st,[[0,60,"Bedarf klären","var(--amber)"],[60,180,"Optionen zeigen","var(--accent-soft)"],[180,255,"Empfehlung","var(--accent)"],[255,300,"Fragen","var(--muted)"]],300,"Die 5 Minuten sind vorbei. Kürze bei den Optionen, nicht bei der Empfehlung.");
+
+WID.formats=(st)=>{
+  st.f??=3;
+  const F=[["Unkomprimiert (BMP)",72,"ja","8","nein","Referenz, kaum genutzt"],["TIFF",45,"ja","8–16","ja","Archiv, Druckerei"],["PNG",32,"ja","8–16","ja","Grafiken, Logos, Screenshots"],["RAW (Kamera)",25,"ja","12–14","nein","Bearbeitung, kein fertiges Bild"],["JPEG",9.8,"nein","8","nein","Fotos zeigen und teilen"],["WebP",6.1,"beides","8","ja","Webseiten"],["HEIC",4.6,"nein","8–10","ja","iPhone-Fotos"]];
+  const bars=h("div",{class:"barcmp"}), info=h("div",{class:"kv"});
+  function draw(){
+    bars.innerHTML="";
+    F.forEach(([n,mb],i)=>{ const b=h("button",{class:"br",style:"background:none;border:0;padding:2px 0;cursor:pointer;text-align:left;font:inherit;color:inherit","aria-pressed":String(st.f===i),onclick:()=>{st.f=i; draw();}},
+      h("span",{style:st.f===i?"font-weight:600":"",text:n}),h("span",{},h("i",{class:i===0?"a":"",style:`width:${mb/72*100}%;${st.f===i?"box-shadow:0 0 0 2px var(--fg)":""}`})),h("span",{class:"mono",text:nf(mb)+" MB"})); bars.append(b); });
+    const [n,mb,lf,bit,tr,use]=F[st.f]; info.innerHTML="";
+    [["Format",n],["Grösse",nf(mb)+" MB"],["Anteil vom Original",nf(mb/72*100,0)+" %"],["Verlustfrei",lf],["Bit pro Farbe",bit],["Transparenz",tr],["Typischer Einsatz",use]].forEach(([k,v],i)=>info.append(h("div",{class:i===1?"hl":""},h("span",{text:k}),h("b",{style:"font-size:.95rem",text:v}))));
+  }
+  draw();
+  return [bars, info, h("p",{class:"note",text:"Beispielwerte für ein 24-MP-Landschaftsfoto. Je nach Motiv sind die Grössen sehr unterschiedlich. Tippe auf ein Format für Details."})];
+};
+
+WID.rle=(st)=>{
+  const COL=[["#5A86BE","Blau"],["#E2BE7A","Gelb"],["#5A6E48","Grün"],["#EEF0E5","Weiss"]];
+  const PRE={"Himmel":Array(16).fill(0),"Beispiel":[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2],"Laub":[2,1,2,3,2,2,1,2,3,2,1,1,2,3,2,1]};
+  st.px??=[...PRE.Beispiel];
+  const row=h("div",{style:"display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px"}), code=h("div",{class:"formula"}), kv=h("div",{class:"kv"});
+  function draw(){
+    row.innerHTML="";
+    st.px.forEach((c,i)=>row.append(h("button",{style:`aspect-ratio:1;border-radius:4px;border:1px solid var(--line);background:${COL[c][0]};cursor:pointer;padding:0`,"aria-label":`Pixel ${i+1}: ${COL[c][1]}`,onclick:()=>{st.px[i]=(st.px[i]+1)%COL.length; draw();}})));
+    const runs=[]; st.px.forEach(c=>{ if(runs.length&&runs[runs.length-1][1]===c) runs[runs.length-1][0]++; else runs.push([1,c]); });
+    code.textContent=runs.map(([n,c])=>`${n}×${COL[c][1]}`).join("  ");
+    const orig=16, comp=runs.length*2, save=1-comp/orig;
+    kv.innerHTML="";
+    [["Original","16 Werte"],["Lauflängen",`${runs.length} × 2 = ${comp} Werte`],["Einsparung",save>=0?nf(save*100,0)+" %":"keine, sogar "+nf(-save*100,0)+" % mehr"]].forEach(([k,v],i)=>kv.append(h("div",{class:i===2?"hl":""},h("span",{text:k}),h("b",{style:"font-size:.95rem",text:v}))));
+  }
+  const pr=h("div",{class:"presets"},...Object.entries(PRE).map(([n,v])=>h("button",{class:"btn",onclick:()=>{st.px=[...v]; draw();}},n)));
+  draw();
+  return [row, code, kv, pr];
+};
+
+WID.jpegq=(st)=>{
+  st.q??=50; const S=scene();
+  const can=h("canvas",{class:"px",width:SW,height:SH,style:"max-width:560px;cursor:default","aria-label":"Foto mit simulierter JPEG-Kompression"});
+  const zoom=h("canvas",{class:"px",width:48,height:32,style:"max-width:560px;cursor:default","aria-label":"Vergrösserter Ausschnitt am Rand der Sonne"});
+  const sl=h("input",{type:"range",min:"5",max:"100",step:"5",value:String(st.q),id:"q-sl","aria-label":"Qualität"});
+  const lab=h("p",{class:"mono",style:"font-size:.9rem"});
+  function draw(){
+    const q=st.q, step=q>=100?1:Math.round(2+(100-q)*1.1), s=S.data, img=new ImageData(SW,SH), d=img.data; let kept=0,total=0;
+    for(let by=0;by<SH;by+=8) for(let bx=0;bx<SW;bx+=8){
+      for(let k=0;k<3;k++){
+        let sum=0,n=0; for(let y=by;y<Math.min(by+8,SH);y++) for(let x=bx;x<Math.min(bx+8,SW);x++){ sum+=s[(y*SW+x)*4+k]; n++; }
+        const m=sum/n;
+        for(let y=by;y<Math.min(by+8,SH);y++) for(let x=bx;x<Math.min(bx+8,SW);x++){
+          const p=(y*SW+x)*4+k, dv=Math.round((s[p]-m)/step)*step; total++; if(dv!==0) kept++;
+          d[p]=Math.max(0,Math.min(255,Math.round(m+dv)));
+        }
+      }
+    }
+    for(let i=3;i<d.length;i+=4) d[i]=255;
+    can.getContext("2d").putImageData(img,0,0);
+    zoom.getContext("2d").putImageData(img,-140,-52);
+    lab.textContent=`Qualität ${q} · gespeicherte Details: ${nf(kept/total*100,0)} % der Werte`;
+  }
+  sl.addEventListener("input",()=>{ st.q=+sl.value; draw(); }); draw();
+  return [h("div",{class:"ctrl"},h("label",{for:"q-sl",text:"JPEG-Qualität"}),sl), lab, can, h("p",{class:"note",text:"Ausschnitt am Rand der Sonne, stark vergrössert:"}), zoom,
+    h("p",{class:"note",text:"Vereinfachtes Modell: Jeder 8×8-Block behält seinen Mittelwert, feine Unterschiede werden je nach Qualität grob gerundet. Echtes JPEG arbeitet mit Frequenzen, die Wirkung ist ähnlich."})];
+};
+
+WID.chart=(st)=>{
+  st.type??="col"; st.hl??=true;
+  const U=72, svgBox=h("div",{class:"figbody"}), b={};
+  const seg=h("div",{class:"seg",role:"group","aria-label":"Diagrammtyp"},...[["col","Säulen"],["line","Linie"]].map(([k,l])=>b[k]=h("button",{"aria-pressed":String(st.type===k),onclick:()=>{st.type=k; Object.entries(b).forEach(([kk,x])=>x.setAttribute("aria-pressed",String(kk===k))); draw();}},l)));
+  const cb=h("input",{type:"checkbox",id:"hl-cb",checked:st.hl}); cb.addEventListener("change",()=>{st.hl=cb.checked; draw();});
+  function draw(){
+    const x0=60,y0=200,x1=600,y1=24, n=QDATA.length, bw=(x1-x0)/n, Y=v=>y0-v/14*(y0-y1); let o="";
+    [0,4,8,12].forEach(v=>{ o+=SV.l(x0,Y(v),x1,Y(v),"grid")+SV.t(x0-10,Y(v)+4,v,"sm mono","end"); });
+    const pts=[];
+    QDATA.forEach(([q,v],i)=>{
+      const cx=x0+bw*i+bw/2, save=1-v/U, good=st.hl&&save>0.9;
+      if(st.type==="col") o+=`<rect x="${(cx-bw*0.32).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${(bw*0.64).toFixed(1)}" height="${(y0-Y(v)).toFixed(1)}" rx="3" class="${good?"acc":"sunkf"}"/>`;
+      else pts.push(`${cx.toFixed(1)},${Y(v).toFixed(1)}`);
+      o+=SV.t(cx,y0+18,"Q"+q,"sm mono","middle")+SV.t(cx,Y(v)-8,nf(v),good?"acct small":"sm mono","middle");
+    });
+    if(st.type==="line"){ o+=`<polyline class="step" points="${pts.join(" ")}"/>`; QDATA.forEach(([q,v],i)=>{ const cx=x0+bw*i+bw/2, good=st.hl&&(1-v/U)>0.9; o+=`<circle cx="${cx.toFixed(1)}" cy="${Y(v).toFixed(1)}" r="5" class="${good?"acc":"dev"}"/>`; }); }
+    o+=`<path class="axis" d="M${x0},${y1} V${y0} H${x1}"/>`+SV.t(x0-10,y1-8,"MB","sm","end");
+    svgBox.innerHTML=SV.svg(640,226,"Diagramm der Dateigrössen pro JPEG-Qualität",o);
+  }
+  draw();
+  return [h("div",{class:"ctrl"},seg,h("label",{for:"hl-cb",style:"display:flex;gap:6px;align-items:center"},cb,"Einsparung über 90 % grün hervorheben")), svgBox,
+    h("p",{class:"note",text:"Beispielwerte, unkomprimiert 72 MB. Säulen vergleichen einzelne Stufen, eine Linie zeigt den Verlauf."})];
+};
+
+WID.transfer=(st)=>{
+  st.gb??=32;
+  const M=[["SD-Karte (UHS-I)",90],["Festplatte (HDD)",180],["SSD (SATA)",550],["SSD (NVMe)",3500],["Cloud-Upload 50 Mbit/s",6.25]];
+  const sl=h("input",{type:"range",min:"1",max:"500",step:"1",value:String(st.gb),id:"tr-sl","aria-label":"Datenmenge in GB"});
+  const lab=h("p",{class:"mono",style:"font-size:.9rem"}), out=h("div",{class:"barcmp"});
+  const dur=s=> s<90? `${nf(s,0)} s` : s<5400? `${nf(s/60,0)} min` : `${nf(s/3600,1)} h`;
+  function draw(){
+    const mb=st.gb*1000, times=M.map(([n,v])=>mb/v), mx=Math.max(...times);
+    lab.textContent=`${st.gb} GB = ${fmt(mb)} MB ≈ ${fmt(Math.round(mb/25))} RAW-Fotos à 25 MB`;
+    out.innerHTML=""; M.forEach(([n,v],i)=>out.append(h("div",{class:"br"},h("span",{text:n}),h("span",{},h("i",{class:i===4?"a":"",style:`width:${Math.max(1,times[i]/mx*100)}%`})),h("span",{class:"mono",text:dur(times[i])}))));
+  }
+  sl.addEventListener("input",()=>{ st.gb=+sl.value; draw(); }); draw();
+  return [h("div",{class:"ctrl"},h("label",{for:"tr-sl",text:"Datenmenge (GB)"}),sl), lab, out, h("p",{class:"note",text:"Richtwerte für die Schreibgeschwindigkeit. Echte Werte hängen vom Gerät, vom Kabel und von der Dateigrösse ab."})];
+};
+
+WID.customer=(st)=>{
+  st.c??=0; st.show=false;
+  const C=[
+    {n:"Kundin A · Hobbyfotografin",k:"Smartphone, HEIC",f:3000,mb:3,j:5,b:"100 CHF",w:"Ferienfotos sicher aufbewahren"},
+    {n:"Kunde B · Wanderer",k:"Systemkamera, JPEG",f:6000,mb:10,j:5,b:"150 CHF",w:"Fotos unterwegs sichern"},
+    {n:"Kunde C · Hochzeitsfotograf",k:"Vollformat, RAW",f:40000,mb:30,j:5,b:"800 CHF",w:"Kein einziges Bild darf verloren gehen"},
+    {n:"Kundin D · Vereinsfotografin",k:"Spiegelreflex, RAW + JPEG",f:10000,mb:40,j:5,b:"300 CHF",w:"Archiv für den Verein"}];
+  const box=h("div",{class:"wid"});
+  function draw(){
+    const c=C[st.c], gb=c.f*c.mb*c.j/1000; box.innerHTML="";
+    box.append(h("div",{class:"kv"},...[["Profil",c.n],["Kamera",c.k],["Fotos pro Jahr",fmt(c.f)],["Ø Dateigrösse",c.mb+" MB"],["Zeitraum",c.j+" Jahre"],["Budget",c.b]].map(([k,v])=>h("div",{},h("span",{text:k}),h("b",{style:"font-size:.95rem",text:v})))),
+      h("p",{},...rich(`**Wunsch:** ${c.w}. Wie viel Speicher braucht ${c.n.startsWith("Kundin")?"sie":"er"} – und was empfiehlst du?`)));
+    if(st.show) box.append(h("div",{class:"calc"},h("span",{class:"eyebrow",text:"Lösung"}),
+      h("div",{class:"row"},h("span",{text:`${fmt(c.f)} × ${c.mb} MB × ${c.j} Jahre`}),h("span",{class:"mono",text:fmt(c.f*c.mb*c.j)+" MB"})),
+      h("div",{class:"row"},h("span",{text:"÷ 1000"}),h("span",{class:"mono",text:fmt(gb)+" GB"})),
+      h("div",{class:"row"},h("span",{text:"Mit 3-2-1-Backup: Platz für Original + 2 Kopien"}),h("span",{class:"mono",text:"3 × "+fmt(gb)+" GB"}))));
+    box.append(h("div",{class:"row"},h("button",{class:"btn",onclick:()=>{st.show=!st.show; draw();}},st.show?"Lösung ausblenden":"Lösung zeigen"),h("button",{class:"btn primary",onclick:()=>{st.c=(st.c+1)%C.length; st.show=false; draw();}},"Nächste Kundin / nächster Kunde")));
+  }
+  draw();
+  return [box];
+};
+
 /* ---------- Blöcke ---------- */
 function block(b,ctx){
   const [type,...a]=b;
@@ -1695,7 +1958,345 @@ const LESSON={
   {q:"Was ergibt rgb(255, 255, 0)?", o:["Weiss","Gelb","Cyan","Orange"], a:1, e:"Rot + Grün = Gelb."},
   {q:"Formel für die unkomprimierte Dateigrösse in Byte?", o:["B + H + F","B × H × F","B × H × F ÷ 8","B × H ÷ 8"], a:2, e:"Breite × Höhe × Farbtiefe ÷ 8."},
   {q:"Warum ist das JPEG kleiner als berechnet?", o:["Rechenfehler","Kompression","weniger Pixel","Excel rundet"], a:1, e:"Das schauen wir in Modul 2 an."}],
- summary:["Präsentation: Selbsteinschätzung vor dem Feedback.","Video zweimal schauen: ohne Ton und nur hören.","Licht → Zahl → Bit → Pixel → Dateigrösse → Image Calculator.","Weiter geht es mit Modul 2: Warum ist ein JPEG so klein?"]}
+ summary:["Präsentation: Selbsteinschätzung vor dem Feedback.","Video zweimal schauen: ohne Ton und nur hören.","Licht → Zahl → Bit → Pixel → Dateigrösse → Image Calculator.","Weiter geht es mit Modul 2: Warum ist ein JPEG so klein?"]},
+/* ================= Modul 2 · Speichern & Komprimieren ================= */
+/* ---------------- W6 · L1 ---------------- */
+"w6-A":{title:"Bildformate", q:"Warum gibt es so viele Bildformate, wenn doch jedes Foto aus Pixeln besteht?", dur:"45 Min.", checkMin:"40–45 Min.",
+ goals:["den Aufbau einer Bilddatei aus Kopf, Metadaten und Bilddaten beschreiben","die Formate JPEG, PNG, RAW, TIFF, WebP und HEIC unterscheiden","für einen Zweck das passende Format wählen und begründen","erklären, warum RAW kein fertiges Bild ist"],
+ gloss:[["Dateiformat","Regel, wie Daten in einer Datei angeordnet sind"],["Header","Kopf der Datei mit Grundangaben"],["EXIF","Aufnahmedaten im Foto"],["verlustfrei","Original lässt sich exakt wiederherstellen"],["verlustbehaftet","Details werden dauerhaft weggelassen"],["RAW","Rohdaten des Sensors"],["Transparenz","durchsichtige Bildbereiche (Alphakanal)"]],
+ material:["Kamera mit RAW-Einstellung (oder Smartphone mit RAW/ProRAW)","Bildprogramm zum Exportieren (z. B. GIMP, Photoshop, Fotos-App)","ein eigenes Foto aus Modul 1"],
+ sections:[
+  {min:"0–7 Min. · Einstieg", title:"Ein Foto, sieben Dateien", blocks:[
+    ["p","Dasselbe Foto, in verschiedenen Formaten gespeichert. Alle zeigen auf dem Bildschirm fast dasselbe. Trotzdem ist die grösste Datei 15-mal so gross wie die kleinste. Tippe auf die Formate und vergleiche."],
+    ["explore","Dasselbe Foto in sieben Formaten","formats"],
+    ["p","Aus Modul 1 weisst du: Unkomprimiert braucht ein 24-MP-Foto 72 MB. Jedes Format hat eine andere Strategie, wie es mit diesen 72 MB umgeht. In dieser Lektion lernst du die wichtigsten kennen."]]},
+  {min:"7–17 Min. · Teil 1", title:"Was in einer Bilddatei steckt", blocks:[
+    ["fig","fileAnatomy","Aufbau einer JPEG-Datei","Vor den eigentlichen Bilddaten stehen Angaben über das Bild. Sie machen nur einen winzigen Teil der Datei aus."],
+    ["p","Ein **Dateiformat** ist eine Abmachung: In welcher Reihenfolge stehen welche Bytes? Jede Datei beginnt mit einem **Kopf** (Header). Daran erkennt ein Programm das Format. Eine JPEG-Datei beginnt zum Beispiel immer mit den Bytes FF D8. Die Dateiendung .jpg ist nur ein Hinweis für dich, entscheidend ist der Kopf."],
+    ["p","Danach folgen die **Metadaten** (EXIF): Kamera, Objektiv, Blende, Belichtungszeit, ISO, Datum, manchmal der Ort. Erst dann kommen die eigentlichen Bilddaten."],
+    ["merk","Eine Bilddatei = Kopf + Metadaten + Bilddaten. Das Format bestimmt, wie die Bilddaten gespeichert werden."]]},
+  {min:"17–30 Min. · Teil 2", title:"Die wichtigsten Formate", blocks:[
+    ["table",["Format","Seit","Verlustfrei","Bit pro Farbe","Stärke"],[
+      ["JPEG","1992","nein","8","klein, überall lesbar"],["PNG","1996","ja","8 oder 16","scharfe Kanten, Transparenz"],["TIFF","1986","ja","8 oder 16","Archiv und Druck"],
+      ["RAW","je Hersteller","ja","12–14","alle Sensordaten für die Bearbeitung"],["WebP","2010","beides möglich","8","klein, für Webseiten"],["HEIC","2017 (iPhone)","nein","8–10","etwa halb so gross wie JPEG"]]],
+    ["p","**Verlustfrei** heisst: Aus der Datei lässt sich das Original Pixel für Pixel wiederherstellen. **Verlustbehaftet** heisst: Einige Details werden für immer weggelassen, dafür wird die Datei viel kleiner. Wie das funktioniert, ist das Thema von Woche 7."],
+    ["fig","formatTree","Welches Format wofür?","Die Frage ist nicht «welches Format ist das beste», sondern «wofür brauche ich das Bild»."],
+    ["merk","Zum Bearbeiten RAW oder TIFF, für Grafiken PNG, zum Zeigen und Teilen JPEG, WebP oder HEIC."]]},
+  {min:"30–40 Min. · Teil 3", title:"RAW: das digitale Negativ", blocks:[
+    ["flow",[["l","Sensor","misst Licht"],["","A/D-Wandler","14 Bit pro Fotodiode"],["d","RAW-Datei","hier wird gespeichert"],["","Prozessor","Farben, Weissabgleich, Schärfe"],["d","JPEG-Datei","fertiges Bild, 8 Bit"]]],
+    ["p","Erinnere dich an Woche 1: Jede Fotodiode sieht nur Rot, Grün oder Blau. Eine **RAW**-Datei speichert genau diese Rohwerte, noch bevor der Prozessor ein Bild daraus macht. Darum ist RAW kein fertiges Bild, sondern eher ein digitales Negativ, das du am Computer selbst entwickelst. Jeder Hersteller hat sein eigenes RAW-Format: .NEF (Nikon), .CR3 (Canon), .ARW (Sony)."],
+    ["calc",[["24'000'000 Fotodioden × 14 Bit","336'000'000 Bit"],["÷ 8","42'000'000 Byte = 42 MB"],["verlustfrei gepackt (typisch)","ca. 25–30 MB"]],"Beispielrechnung: RAW einer 24-MP-Kamera"],
+    ["merk","RAW speichert die Sensordaten vor der Bildentwicklung. Mehr Bits, mehr Spielraum beim Bearbeiten, aber grössere Dateien."],
+    ["praxis","Praxis · am Gerät",["Stelle die Kamera auf «RAW + JPEG» und fotografiere ein Motiv mit hellen und dunklen Stellen. Vergleiche die beiden Dateigrössen. Exportiere das JPEG danach in deinem Bildprogramm zusätzlich als PNG und TIFF."]],
+    ["deep","Was die Metadaten verraten",["Öffne die Dateieigenschaften eines eigenen Fotos (Windows: Rechtsklick → Eigenschaften → Details). Du findest Kameramodell, Brennweite, Blende, Zeit, ISO und oft die GPS-Position. Überlege: Welche dieser Angaben möchtest du nicht mitschicken, wenn du ein Foto online stellst? Viele Plattformen entfernen sie, aber nicht alle."]]]}],
+ quiz:[
+  {q:"Woran erkennt ein Programm wirklich, dass eine Datei ein JPEG ist?", o:["an der Endung .jpg","am Kopf der Datei (FF D8)","an der Dateigrösse","am Dateinamen"], a:1, e:"Die Endung ist nur ein Hinweis. Entscheidend sind die ersten Bytes."},
+  {q:"Welches Format eignet sich für ein Logo mit durchsichtigem Hintergrund?", o:["JPEG","PNG","RAW","HEIC"], a:1, e:"PNG ist verlustfrei und kann Transparenz speichern."},
+  {q:"Was bedeutet «verlustbehaftet»?", o:["Die Datei geht leicht verloren","Details werden dauerhaft weggelassen","Die Datei ist verschlüsselt","Die Farben sind falsch"], a:1, e:"Dafür ist die Datei viel kleiner. Das Original lässt sich nicht mehr exakt herstellen."},
+  {q:"Warum ist RAW kein fertiges Bild?", o:["Es ist zu klein","Es enthält die Sensordaten vor der Entwicklung","Es hat keine Pixel","Es ist ein Video"], a:1, e:"Farben, Weissabgleich und Schärfe entstehen erst bei der Entwicklung."},
+  {q:"Wo stehen Blende, Zeit und ISO eines Fotos?", o:["in den Bilddaten","in den EXIF-Metadaten","im Dateinamen","nirgends"], a:1, e:"Die Kamera schreibt sie als Metadaten in die Datei."}],
+ summary:["Bilddatei = Kopf + Metadaten + Bilddaten.","Verlustfrei: PNG, TIFF, RAW. Verlustbehaftet: JPEG, HEIC (WebP kann beides).","Format nach Zweck wählen: bearbeiten, Grafik oder zeigen.","RAW ist das digitale Negativ: Sensordaten vor der Entwicklung."]},
+
+/* ---------------- W6 · L2 ---------------- */
+"w6-B":{title:"Excel: Formatvergleich sortieren & filtern", q:"Welches Format ist das kleinste, welches das grösste, und wie findet Excel das für dich?", dur:"45 Min.", checkMin:"40–45 Min.",
+ goals:["eine Datentabelle mit Text- und Zahlenspalten sauber anlegen","eine Tabelle sortieren und filtern","MIN, MAX und ZÄHLENWENN anwenden","Ergebnisse aus der Tabelle in einem Satz begründen"],
+ gloss:[["Datentabelle","eine Zeile pro Eintrag, eine Spalte pro Eigenschaft"],["Sortieren","Zeilen nach einer Spalte ordnen"],["Filter","nur passende Zeilen anzeigen"],["MIN / MAX","kleinster / grösster Wert"],["ZÄHLENWENN","zählt Zellen, die eine Bedingung erfüllen"]],
+ material:["Laptop mit Excel","Dateigrössen aus dem Format-Experiment (Lektion 1)"],
+ sections:[
+  {min:"0–5 Min. · Einstieg", title:"Ordnung in den Daten", blocks:[
+    ["p","Du hast dein Foto in mehreren Formaten gespeichert. Jetzt willst du drei Fragen beantworten: Welches ist das kleinste? Wie viele Formate sind verlustfrei? Welches verlustfreie Format ist das kleinste? Mit einer gut gebauten Tabelle beantwortet Excel das mit wenigen Klicks."]]},
+  {min:"5–18 Min. · Teil 1", title:"Eine Datentabelle bauen", blocks:[
+    ["list",["**Eine Zeile pro Format,** eine Spalte pro Eigenschaft.","**Überschriften in Zeile 1,** keine leeren Zeilen oder Spalten dazwischen.","**Zahlen ohne Einheit,** die Einheit steht in der Überschrift (wie in Woche 1).","**Ja/Nein einheitlich schreiben:** immer «ja» oder «nein», nicht mal «Ja», mal «x»."]],
+    ["sheet",{title:"Formatvergleich",cols:["A","B","C","D"],rows:[
+      [{v:"Format",c:"h"},{v:"Grösse (MB)",c:"h"},{v:"verlustfrei",c:"h"},{v:"Einsatz",c:"h"}],
+      ["TIFF",{v:"45",c:"in"},"ja","Archiv"],["PNG",{v:"32",c:"in"},"ja","Grafik"],["RAW",{v:"25",c:"in"},"ja","Bearbeitung"],["JPEG",{v:"9.8",c:"in"},"nein","Teilen"],["WebP",{v:"6.1",c:"in"},"nein","Web"],["HEIC",{v:"4.6",c:"in"},"nein","Smartphone"],
+      ["",""],[{v:"Kleinste Datei",c:"h"},{v:"4.6",f:"=MIN(B2:B7)",c:"out"}],[{v:"Grösste Datei",c:"h"},{v:"45",f:"=MAX(B2:B7)",c:"out"}],[{v:"Anzahl verlustfrei",c:"h"},{v:"3",f:"=ZÄHLENWENN(C2:C7;\"ja\")",c:"out"}]],
+      note:"Beispielwerte aus Lektion 1. Trage deine eigenen Messwerte ein."}],
+    ["merk","Eine gute Datentabelle hat eine Zeile pro Eintrag, eine Spalte pro Eigenschaft und keine Lücken."]]},
+  {min:"18–30 Min. · Teil 2", title:"Sortieren und filtern", blocks:[
+    ["steps",[["Als Tabelle formatieren","Eine Zelle in der Tabelle anklicken → Ctrl + T (Mac: Cmd + T) → «Tabelle hat Überschriften» bestätigen. Jetzt hat jede Überschrift einen Pfeil."],["Sortieren","Pfeil bei «Grösse (MB)» → «Nach Grösse sortieren (absteigend)». Das grösste Format steht oben."],["Filtern","Pfeil bei «verlustfrei» → nur «ja» anhaken. Jetzt siehst du nur die verlustfreien Formate."],["Filter aufheben","Pfeil → «Filter löschen». Die Daten sind nie weg, nur ausgeblendet."]]],
+    ["fehler",[["Beim Sortieren rutschen die Namen nicht mit","Nur eine Spalte war markiert. Immer eine Zelle anklicken und über die ganze Tabelle sortieren, oder als Tabelle formatieren."],["Der Filter zeigt «ja» und «Ja» getrennt","Uneinheitlich geschrieben. Überall gleich schreiben."],["9.8 wird als Text sortiert","Im Land ist das Komma Dezimalzeichen. Je nach Einstellung 9,8 schreiben."]]],
+    ["merk","Sortieren ändert die Reihenfolge, Filtern blendet nur aus. Die Daten bleiben vollständig."]]},
+  {min:"30–40 Min. · Teil 3", title:"Kennzahlen mit Funktionen", blocks:[
+    ["p","Unter die Tabelle kommen drei Kennzahlen. **MIN** und **MAX** kennst du schon fast: Sie funktionieren wie SUMME, liefern aber den kleinsten und den grössten Wert. Neu ist **ZÄHLENWENN**: Es zählt, wie viele Zellen eine Bedingung erfüllen."],
+    ["formula","=ZÄHLENWENN(C2:C7;\"ja\")    →  zählt alle «ja» in C2 bis C7"],
+    ["calc",[["Grösste Datei (TIFF)","45 MB"],["Kleinste Datei (HEIC)","4,6 MB"],["Verhältnis 45 ÷ 4,6","≈ 9,8 : 1"]],"Beispielrechnung"],
+    ["praxis","Praxis · selbständig",["Schreibe unter deine Tabelle drei Sätze: Welches Format nimmst du für Ferienfotos, für ein Logo und für ein Foto, das du später stark bearbeiten willst? Begründe jeweils mit einer Zahl aus der Tabelle."]],
+    ["deep","Den Namen zum kleinsten Wert finden",["MIN liefert die Zahl 4,6, aber nicht den Namen «HEIC». Das geht mit =XVERWEIS(MIN(B2:B7);B2:B7;A2:A7): Suche den kleinsten Wert in Spalte B und gib den Eintrag aus Spalte A in derselben Zeile zurück. XVERWEIS brauchst du in Woche 12 wieder."]]]}],
+ quiz:[
+  {q:"Was passiert beim Filtern mit den ausgeblendeten Zeilen?", o:["Sie werden gelöscht","Sie sind nur versteckt","Sie werden nach unten verschoben","Sie werden markiert"], a:1, e:"Filter blendet nur aus. «Filter löschen» zeigt wieder alles."},
+  {q:"Was liefert =MAX(B2:B7)?", o:["die Summe","den grössten Wert","die Anzahl Zellen","den Mittelwert"], a:1, e:"MAX gibt den grössten Wert im Bereich zurück."},
+  {q:"Was zählt =ZÄHLENWENN(C2:C7;\"ja\")?", o:["alle Zellen","alle Zellen mit «ja»","alle Zahlen","alle leeren Zellen"], a:1, e:"Nur die Zellen, die genau «ja» enthalten."},
+  {q:"Warum keine leeren Zeilen in einer Datentabelle?", o:["sieht unschön aus","Excel erkennt sonst das Ende der Tabelle falsch","braucht mehr Speicher","geht gar nicht"], a:1, e:"Sortieren und Filtern hören bei einer leeren Zeile auf."},
+  {q:"Beim Sortieren bleiben die Formatnamen stehen, nur die Zahlen bewegen sich. Was lief falsch?", o:["Excel ist defekt","Es war nur eine Spalte markiert","Die Zahlen sind zu gross","Es fehlt ein ="], a:1, e:"Immer über die ganze Tabelle sortieren."}],
+ summary:["Datentabelle: eine Zeile pro Eintrag, keine Lücken, einheitliche Einträge.","Ctrl + T macht daraus eine Tabelle mit Sortier- und Filterpfeilen.","MIN, MAX und ZÄHLENWENN liefern Kennzahlen.","Sortieren ordnet, Filtern blendet nur aus."]},
+
+/* ---------------- W7 · L1 ---------------- */
+"w7-A":{title:"Wie Komprimierung funktioniert", q:"Wie kann aus 72 MB eine Datei mit 10 MB werden, ohne dass man es sieht?", dur:"45 Min.", checkMin:"40–45 Min.",
+ goals:["das Prinzip der Lauflängencodierung von Hand anwenden","verlustfreie und verlustbehaftete Komprimierung unterscheiden","erklären, warum ruhige Flächen besser komprimierbar sind als Details","die Einsparung in Prozent berechnen"],
+ gloss:[["Komprimierung","Daten mit weniger Bytes darstellen"],["Lauflängencodierung (RLE)","«8 × Blau» statt achtmal Blau"],["Redundanz","überflüssige Wiederholung"],["Kompressionsrate","Verhältnis Original zu komprimiert"],["Einsparung","1 − komprimiert ÷ unkomprimiert"]],
+ material:["Zwei eigene Fotos: Himmel und Laub (Fotoauftrag dieser Woche)","Karopapier und Farbstifte für RLE von Hand"],
+ sections:[
+  {min:"0–7 Min. · Einstieg", title:"Himmel gegen Laub", blocks:[
+    ["p","Zwei Fotos aus derselben Kamera, gleiche Auflösung, gleiche JPEG-Qualität. Das eine zeigt fast nur blauen Himmel, das andere dichtes Laub."],
+    ["table",["Foto","Auflösung","unkomprimiert","JPEG"],[["Himmel","6000 × 4000","72 MB","3,8 MB"],["Laub","6000 × 4000","72 MB","16,2 MB"]]],
+    ["p","Beispielwerte. Gleich viele Pixel, aber die Laub-Datei ist mehr als viermal so gross. Der Computer speichert offenbar nicht einfach alle Pixel, sondern sucht nach Mustern. Wie das geht, probierst du jetzt selbst aus."]]},
+  {min:"7–20 Min. · Teil 1", title:"Wiederholungen erkennen", blocks:[
+    ["p","Stell dir vor, du müsstest eine Pixelreihe am Telefon diktieren: «Blau, Blau, Blau, Blau, Blau, Blau, Blau, Blau, Gelb, …». Viel schneller ist: «8 × Blau, 4 × Gelb, 4 × Grün». Genau das ist die **Lauflängencodierung** (RLE): Statt jedes Pixel einzeln zu speichern, speichert man die Farbe und wie oft sie hintereinander vorkommt."],
+    ["explore","Lauflängencodierung von Hand","rle","Tippe auf die Pixel, um ihre Farbe zu ändern. Probiere die Vorlagen «Himmel» und «Laub» aus."],
+    ["p","Beim Himmel schrumpfen 16 Werte auf 2. Beim Laub wird die Datei sogar grösser, weil fast jedes Pixel anders ist. Fachleute nennen Wiederholungen **Redundanz**: Je mehr Redundanz, desto besser lässt sich komprimieren."],
+    ["merk","Komprimierung nutzt Wiederholungen. Ruhige Flächen lassen sich stark verkleinern, viele feine Details kaum."]]},
+  {min:"20–30 Min. · Teil 2", title:"Verlustfrei oder verlustbehaftet", blocks:[
+    ["table",["","verlustfrei","verlustbehaftet"],[["Prinzip","Wiederholungen geschickt notieren","Unwichtiges weglassen"],["Original wiederherstellbar","ja, Pixel für Pixel","nein"],["typische Einsparung bei Fotos","30–60 %","80–95 %"],["Beispiele","PNG, ZIP, RAW","JPEG, HEIC, WebP"]]],
+    ["p","Verlustfreie Verfahren wie RLE oder ZIP finden nur Wiederholungen. Bei Fotos mit Rauschen und Details reicht das nicht weit. **Verlustbehaftete** Verfahren wie JPEG gehen weiter: Sie lassen gezielt weg, was unser Auge kaum bemerkt."],
+    ["flow",[["","8×8-Blöcke","Bild in kleine Felder teilen"],["","Grob vor fein","Fläche vom Muster trennen"],["d","Feines runden","kleine Unterschiede weglassen"],["","Farbe gröber","Auge sieht Helligkeit genauer"],["d","Packen","verlustfrei zusammenfassen"]]],
+    ["p","So arbeitet JPEG, vereinfacht dargestellt. Der wichtigste Trick: Unser Auge sieht Helligkeitsunterschiede viel genauer als Farbunterschiede und grosse Flächen genauer als feinste Muster. Genau dort spart JPEG."],
+    ["merk","Verlustfrei = nichts geht verloren, aber begrenzte Einsparung. Verlustbehaftet = Unsichtbares wird weggelassen, sehr kleine Dateien."]]},
+  {min:"30–40 Min. · Teil 3", title:"Einsparung berechnen", blocks:[
+    ["formula","Einsparung = 1 − komprimiert ÷ unkomprimiert"],
+    ["calc",[["9,8 MB ÷ 72 MB","0,136"],["1 − 0,136","0,864"],["in Prozent","86,4 % eingespart"],["Kompressionsrate 72 ÷ 9,8","≈ 7,3 : 1"]],"Beispielrechnung: JPEG aus Woche 4"],
+    ["p","Die beiden Zahlen sagen dasselbe auf zwei Arten: 86 % weniger Speicher, oder die Datei ist rund 7-mal kleiner. In Lektion 2 rechnet Excel das für alle deine Formate gleichzeitig."],
+    ["praxis","Praxis · selbständig",["Fotografiere einen Himmel (oder eine einfarbige Wand) und dichtes Laub (oder Kies). Speichere beide als JPEG mit gleicher Qualität und vergleiche die Grössen. Stimmt deine Vermutung?"]],
+    ["deep","Warum ein ZIP aus JPEGs kaum kleiner wird",["Ein JPEG ist schon komprimiert: Die Wiederholungen sind bereits entfernt. Packst du es zusätzlich in ein ZIP, findet das Programm fast nichts mehr zum Zusammenfassen. Das gilt allgemein: Gut komprimierte Daten sehen für einen Computer aus wie Zufall."]]]}],
+ quiz:[
+  {q:"Wie lautet «Blau, Blau, Blau, Gelb, Gelb» als Lauflängencode?", o:["5 × Blau","3 × Blau, 2 × Gelb","Blau, Gelb","2 × Blau, 3 × Gelb"], a:1, e:"Farbe und Anzahl hintereinander."},
+  {q:"Welches Foto wird als JPEG kleiner?", o:["dichtes Laub","blauer Himmel","beide gleich","kommt auf die Kamera an"], a:1, e:"Ruhige Flächen enthalten viel Wiederholung."},
+  {q:"Was bedeutet verlustfrei?", o:["Datei wird nicht gelöscht","Original lässt sich exakt wiederherstellen","Datei wird nicht kleiner","nur für RAW"], a:1, e:"Jedes Pixel ist nach dem Entpacken wieder genau gleich."},
+  {q:"Wo spart JPEG vor allem?", o:["bei der Helligkeit","bei feinen Details und Farbunterschieden","beim Dateikopf","bei den Metadaten"], a:1, e:"Unser Auge bemerkt diese Verluste am wenigsten."},
+  {q:"72 MB werden zu 18 MB. Wie gross ist die Einsparung?", o:["18 %","25 %","75 %","4 %"], a:2, e:"1 − 18 ÷ 72 = 1 − 0,25 = 0,75 = 75 %."}],
+ summary:["Komprimierung nutzt Wiederholungen (Redundanz).","RLE: Farbe + Anzahl statt jedes Pixel einzeln.","Verlustfrei = exakt wiederherstellbar, verlustbehaftet = Unsichtbares weg.","Einsparung = 1 − komprimiert ÷ unkomprimiert."]},
+
+/* ---------------- W7 · L2 ---------------- */
+"w7-B":{title:"Excel: Einsparung & absolute Bezüge", q:"Wie kopierst du eine Formel, bei der eine Zelle immer gleich bleiben muss?", dur:"45 Min.", checkMin:"40–45 Min.",
+ goals:["die Einsparung in Prozent mit Excel berechnen","absolute Bezüge mit $ setzen und erklären","das Zahlenformat Prozent anwenden","relative und absolute Bezüge gezielt kombinieren"],
+ gloss:[["Absoluter Bezug","$B$2: bleibt beim Kopieren fest"],["Relativer Bezug","B4: wandert beim Kopieren mit"],["F4","Taste, die $ setzt (Mac: Cmd + T)"],["Prozentformat","zeigt 0,864 als 86,4 %"],["Gemischter Bezug","$B4 oder B$2: nur Spalte oder nur Zeile fest"]],
+ material:["Laptop mit Excel","Formatvergleich aus Woche 6","eigene Himmel- und Laub-Fotos"],
+ sections:[
+  {min:"0–7 Min. · Einstieg", title:"Die Formel, die nicht mitwandern darf", blocks:[
+    ["p","Du schreibst in C4 die Formel =1-B4/B2 und ziehst sie nach unten. In C5 steht plötzlich =1-B5/B3, und B3 ist leer: Excel meldet #DIV/0!. Aus Woche 3 weisst du warum: Relative Bezüge wandern beim Kopieren mit. Hier soll aber B2, das Original, immer gleich bleiben."]]},
+  {min:"7–20 Min. · Teil 1", title:"Absolute Bezüge mit $", blocks:[
+    ["fig","absref","Relativ und absolut in einer Formel","Das Dollarzeichen hält die Zelle fest. Ohne Dollarzeichen wandert der Bezug mit."],
+    ["p","Ein **$** vor dem Spaltenbuchstaben hält die Spalte fest, ein $ vor der Zeilennummer hält die Zeile fest. **$B$2** bleibt beim Kopieren in jede Richtung genau B2. Das nennt man einen **absoluten Bezug**."],
+    ["p","Am schnellsten setzt du die $-Zeichen mit der Taste **F4**: In der Bearbeitungsleiste auf B2 klicken und F4 drücken. Mehrfaches Drücken wechselt zwischen $B$2, B$2, $B2 und B2."],
+    ["merk","$B$2 bleibt beim Kopieren fest. Verwende ihn für Werte, die für alle Zeilen gelten, zum Beispiel das Original."]]},
+  {min:"20–33 Min. · Teil 2", title:"Die Einsparungs-Tabelle", blocks:[
+    ["sheet",{title:"Einsparung pro Format",cols:["A","B","C","D"],rows:[
+      [{v:"Unkomprimiert",c:"h"},{v:"Grösse (MB)",c:"h"},{v:"Einsparung",c:"h"},{v:"Faktor",c:"h"}],
+      ["Original",{v:"72",c:"in"},"",""],
+      [{v:"Format",c:"h"},{v:"Grösse (MB)",c:"h"},{v:"Einsparung",c:"h"},{v:"Faktor",c:"h"}],
+      ...[["PNG",32],["JPEG",9.8],["WebP",6.1],["HEIC",4.6]].map(([f,v],i)=>{ const r=i+4; return [f,{v:String(v),c:"in"},{v:nf((1-v/72)*100)+" %",f:`=1-B${r}/$B$2`,c:"out"},{v:nf(72/v),f:`=RUNDEN($B$2/B${r};1)`}]; })],
+      note:"Beispielwerte. Spalte C im Format «Prozent» mit 1 Dezimalstelle."}],
+    ["steps",[["Original eintragen","A2 «Original», B2: 72 (unkomprimierte Grösse aus deinem Image Calculator)."],["Formate eintragen","Ab Zeile 4: Format und Grösse in MB."],["Einsparung","C4: **=1-B4/$B$2**. Mit F4 aus B2 ein $B$2 machen. Dann nach unten ziehen."],["Prozentformat","C4:C7 markieren → Start → % (Prozentformat), eine Dezimalstelle hinzufügen."],["Faktor","D4: **=RUNDEN($B$2/B4;1)** und nach unten ziehen. 7,3 heisst: 7,3-mal kleiner."]]],
+    ["fehler",[["#DIV/0! ab der zweiten Zeile","Das $ fehlt bei B2. Formel prüfen: Steht in C5 noch $B$2?"],["0,864 statt 86,4 %","Prozentformat fehlt. Nicht mit 100 multiplizieren, sondern nur formatieren."],["8640 % statt 86,4 %","Die Formel wurde mit 100 multipliziert und zusätzlich als Prozent formatiert. Nur eines von beiden."]]]]},
+  {min:"33–40 Min. · Teil 3", title:"Himmel gegen Laub in Zahlen", blocks:[
+    ["p","Ergänze die Tabelle um deine zwei Fotos aus dem Fotoauftrag. Gleiche Formel, nur nach unten ziehen. Jetzt siehst du schwarz auf weiss, wie stark das Motiv die Einsparung beeinflusst."],
+    ["calc",[["Himmel: 1 − 3,8 ÷ 72","94,7 %"],["Laub: 1 − 16,2 ÷ 72","77,5 %"]],"Beispielrechnung"],
+    ["merk","Die Einsparung hängt nicht nur vom Format ab, sondern auch vom Motiv."],
+    ["deep","Gemischte Bezüge",["Manchmal soll nur die Zeile oder nur die Spalte fest bleiben. Beispiel: eine Tabelle mit Formaten in Zeilen und drei Fotos in Spalten. Die Originalgrössen stehen in Zeile 2 über jedem Foto. Dann braucht es B$2: Die Spalte wandert mit, die Zeile 2 bleibt fest. Probiere es mit einer 3 × 3-Tabelle aus."]]]}],
+ quiz:[
+  {q:"Was bewirkt das $ in $B$2?", o:["Die Zelle wird als Geldbetrag formatiert","Der Bezug bleibt beim Kopieren fest","Die Zelle wird gesperrt","Die Formel rechnet schneller"], a:1, e:"$ hält Spalte und Zeile fest."},
+  {q:"C4: =1-B4/$B$2. Was steht nach dem Kopieren in C6?", o:["=1-B6/$B$4","=1-B6/$B$2","=1-B4/$B$2","=1-B6/B6"], a:1, e:"B4 wandert zu B6, $B$2 bleibt."},
+  {q:"Welche Taste setzt die $-Zeichen?", o:["F2","F4","F9","Ctrl + $"], a:1, e:"F4 wechselt zwischen den Bezugsarten."},
+  {q:"Excel zeigt 0,75. Was tust du, damit 75 % erscheint?", o:["mit 100 multiplizieren","Prozentformat wählen","75 eintippen","Formel löschen"], a:1, e:"Nur das Format ändern, die Zahl bleibt richtig."},
+  {q:"72 MB auf 4,5 MB: Welcher Faktor?", o:["4,5","16","67,5","0,06"], a:1, e:"72 ÷ 4,5 = 16. Die Datei ist 16-mal kleiner."}],
+ summary:["Relativ (B4) wandert mit, absolut ($B$2) bleibt fest.","F4 setzt die $-Zeichen.","Einsparung: =1-B4/$B$2 im Prozentformat.","Das Motiv beeinflusst die Einsparung stark."]},
+
+/* ---------------- W8 · L1 ---------------- */
+"w8-A":{title:"Compression Lab: Qualität sehen", q:"Ab welcher JPEG-Qualität sieht man den Unterschied wirklich?", dur:"45 Min.", checkMin:"40–45 Min.",
+ goals:["vier typische JPEG-Artefakte erkennen und benennen","den Zusammenhang zwischen Qualität und Dateigrösse beschreiben","erklären, warum wiederholtes Speichern als JPEG schadet","einen fairen Blindtest planen"],
+ gloss:[["Artefakt","sichtbarer Fehler durch Komprimierung"],["Qualitätsstufe","Einstellung 1–100 beim JPEG-Speichern"],["Generationsverlust","Qualitätsverlust durch mehrfaches Speichern"],["Blindtest","Vergleich, ohne zu wissen, welches Bild welches ist"]],
+ material:["Ein eigenes Foto mit Himmel und feinen Details","Bildprogramm mit JPEG-Qualitätsregler (GIMP, Photoshop) oder squoosh.app im Browser","Testperson für den Blindtest"],
+ sections:[
+  {min:"0–8 Min. · Einstieg", title:"Den Regler nach links ziehen", blocks:[
+    ["p","Ziehe die Qualität langsam von 100 nach unten. Schau zuerst auf das ganze Bild, dann auf den vergrösserten Ausschnitt am Rand der Sonne. Ab welcher Stufe siehst du etwas?"],
+    ["explore","JPEG-Qualität im Modell","jpegq"],
+    ["p","Im ganzen Bild sieht man lange nichts. Im vergrösserten Ausschnitt tauchen früh Kästchen auf. Genau so ist es bei echten Fotos: Ob man die Kompression sieht, hängt davon ab, wie genau man hinschaut."]]},
+  {min:"8–20 Min. · Teil 1", title:"Artefakte erkennen", blocks:[
+    ["fig","artifacts","Vier typische JPEG-Artefakte","Schematisch dargestellt. Am besten sieht man sie bei 200–400 % Vergrösserung."],
+    ["table",["Artefakt","Wo du es suchst","Warum es entsteht"],[["Blöcke","Himmel, glatte Flächen","Jeder 8×8-Block wird für sich gerundet"],["Farbsäume","harte Kanten, Schrift, Äste vor Himmel","Feine Übergänge werden weggelassen"],["Stufen","Farbverläufe, Sonnenuntergang","Ähnliche Töne werden zusammengefasst"],["Detailverlust","Gras, Haare, Stoff","Feinste Muster gelten als unwichtig"]]],
+    ["merk","Ein **Artefakt** ist ein sichtbarer Fehler durch Komprimierung. Suche dort, wo das Auge empfindlich ist: an Kanten und in ruhigen Verläufen."]]},
+  {min:"20–30 Min. · Teil 2", title:"Qualität gegen Grösse", blocks:[
+    ["fig","qualityCurve","Dateigrösse pro Qualitätsstufe","Beispielwerte für ein 24-MP-Foto. Von 100 auf 90 halbiert sich die Datei fast."],
+    ["p","Die Kurve ist oben sehr steil und unten flach. Das heisst: Die letzten Prozent Qualität kosten am meisten Speicher. Zwischen 80 und 90 liegt für die meisten Fotos der beste Kompromiss: klein, aber von Auge nicht vom Original zu unterscheiden."],
+    ["calc",[["Qualität 100","12,4 MB"],["Qualität 90","6,8 MB"],["Ersparnis gegenüber 100","1 − 6,8 ÷ 12,4 = 45 %"]],"Beispielrechnung"],
+    ["merk","Die höchste Qualitätsstufe kostet am meisten Speicher und bringt am wenigsten. 80–90 ist meistens der beste Kompromiss."]]},
+  {min:"30–40 Min. · Teil 3", title:"Nie ein JPEG mehrfach speichern", blocks:[
+    ["p","Jedes Mal, wenn du ein JPEG öffnest, bearbeitest und wieder als JPEG speicherst, wird erneut gerundet. Die Fehler addieren sich. Nach zehn Runden sieht man es deutlich. Das heisst **Generationsverlust**."],
+    ["list",["Original immer behalten (RAW oder Kamera-JPEG).","Beim Bearbeiten in einem verlustfreien Format zwischenspeichern (TIFF, PNG oder das Format des Programms).","Erst ganz am Schluss einmal als JPEG exportieren."]],
+    ["praxis","Praxis · Compression Lab",["Speichere ein eigenes Foto in den Qualitätsstufen 100, 80, 60, 40, 20 und 10. Benenne die Dateien so, dass die Stufe im Namen steht (z. B. 2026-12-03_Wald_q080.jpg). Notiere die Dateigrössen für Lektion 2.","**Blindtest:** Zeige einer Person zwei Versionen nebeneinander, ohne zu sagen, welche welche ist. Ab welcher Stufe erkennt sie das bessere Bild sicher?"]],
+    ["deep","Wie man einen Blindtest fair macht",["Ein einzelner Versuch kann Glück sein. Zeige jedes Paar mehrmals in zufälliger Reihenfolge links und rechts. Wer bei 10 Paaren nur raten kann, liegt etwa 5-mal richtig. Erst wenn jemand deutlich öfter richtig liegt, sieht er den Unterschied wirklich."]]]}],
+ quiz:[
+  {q:"Wo siehst du Blockbildung am ehesten?", o:["in dichtem Laub","in einem glatten Himmel","im Dateinamen","in schwarzen Flächen ohne Verlauf"], a:1, e:"In ruhigen Verläufen fallen die 8×8-Blöcke auf."},
+  {q:"Was kostet am meisten Speicher?", o:["von 10 auf 20","von 40 auf 60","von 90 auf 100","alle Schritte gleich"], a:2, e:"Die Kurve ist oben am steilsten."},
+  {q:"Was ist Generationsverlust?", o:["ältere Kameras sind schlechter","Qualitätsverlust durch mehrfaches JPEG-Speichern","Datei wird gelöscht","Akku wird schwächer"], a:1, e:"Jedes Speichern rundet erneut."},
+  {q:"Wie bearbeitest du ein Foto ohne Generationsverlust?", o:["immer als JPEG 100 speichern","verlustfrei zwischenspeichern, am Schluss einmal JPEG","in kleinerer Auflösung speichern","gar nicht bearbeiten"], a:1, e:"TIFF oder PNG beim Arbeiten, JPEG nur für das fertige Bild."},
+  {q:"Warum mehrere Durchgänge beim Blindtest?", o:["damit es länger dauert","damit Zufallstreffer ausgeschlossen werden","weil Excel das verlangt","um Strom zu sparen"], a:1, e:"Bei Raten liegt man etwa in der Hälfte der Fälle richtig."}],
+ summary:["Artefakte: Blöcke, Farbsäume, Stufen, Detailverlust.","Qualität 100 → 90 halbiert die Datei fast, sichtbar ist es kaum.","Nie ein JPEG mehrfach speichern: Generationsverlust.","Blindtest mit mehreren Durchgängen."]},
+
+/* ---------------- W8 · L2 ---------------- */
+"w8-B":{title:"Excel: Compression Lab mit Diagramm", q:"Wie machst du aus einer Zahlenreihe ein Bild, das man sofort versteht?", dur:"45 Min.", checkMin:"40–45 Min.",
+ goals:["ein Säulen- oder Liniendiagramm erstellen und beschriften","den passenden Diagrammtyp wählen und begründen","eine bedingte Formatierung einrichten","das Compression Lab als Baustein des Photography Calculators abschliessen"],
+ gloss:[["Säulendiagramm","vergleicht einzelne Kategorien"],["Liniendiagramm","zeigt einen Verlauf"],["Achsentitel","Beschriftung mit Einheit"],["Bedingte Formatierung","färbt Zellen automatisch nach einer Regel"]],
+ material:["Laptop mit Excel","Dateigrössen der Qualitätsstufen aus Lektion 1","Einsparungs-Tabelle aus Woche 7"],
+ sections:[
+  {min:"0–5 Min. · Einstieg", title:"Zahlen oder Bild?", blocks:[
+    ["p","Sieben Qualitätsstufen, sieben Dateigrössen. In einer Tabelle musst du jede Zahl lesen und vergleichen. In einem Diagramm siehst du in einer Sekunde: oben steil, unten flach. Darum gehört zum Compression Lab ein Diagramm."]]},
+  {min:"5–18 Min. · Teil 1", title:"Der richtige Diagrammtyp", blocks:[
+    ["explore","Säulen oder Linie?","chart","Wechsle zwischen Säulen und Linie. Schalte die Hervorhebung ein und aus."],
+    ["table",["Diagrammtyp","Wann","Beispiel im Lehrgang"],[["Säulen","einzelne Dinge vergleichen","Dateigrösse pro Format (Woche 6)"],["Linie","einen Verlauf zeigen","Dateigrösse pro Qualitätsstufe, Bildwinkel pro Brennweite (Woche 11)"],["Kreis","Anteile an einem Ganzen","eher vermeiden: schwer genau abzulesen"]]],
+    ["merk","Säulen vergleichen, Linien zeigen einen Verlauf. Jedes Diagramm braucht einen Titel und Achsentitel mit Einheit."]]},
+  {min:"18–32 Min. · Teil 2", title:"Das Compression Lab bauen", blocks:[
+    ["sheet",{title:"Compression Lab",cols:["A","B","C","D"],rows:[
+      [{v:"Original (MB)",c:"h"},{v:"72",c:"in"},"",""],
+      [{v:"Qualität",c:"h"},{v:"Grösse (MB)",c:"h"},{v:"Einsparung",c:"h"},{v:"Faktor",c:"h"}],
+      ...QDATA.map(([q,v],i)=>{ const r=i+3; return [{v:String(q)},{v:String(v),c:"in"},{v:nf((1-v/72)*100)+" %",f:`=1-B${r}/$B$1`,c:(1-v/72)>0.9?"out":""},{v:nf(72/v),f:`=RUNDEN($B$1/B${r};1)`}]; })],
+      note:"Beispielwerte. Grün markiert: Einsparung über 90 % (bedingte Formatierung)."}],
+    ["steps",[["Tabelle","Qualität in A, Grösse in B, Einsparung und Faktor mit den Formeln aus Woche 7. Achte auf $B$1."],["Diagramm einfügen","A2:B9 markieren → Einfügen → Diagramme → Linie (oder Säule)."],["Beschriften","Diagrammtitel «Dateigrösse pro JPEG-Qualität». Plus-Symbol am Diagramm → Achsentitel: «JPEG-Qualität» und «Grösse (MB)»."],["Bedingte Formatierung","C3:C9 markieren → Start → Bedingte Formatierung → Regeln zum Hervorheben von Zellen → Grösser als → 0,9 → grüne Füllung."],["Testen","Ändere eine Grösse in Spalte B. Diagramm und Farben passen sich automatisch an."]]],
+    ["fehler",[["Das Diagramm zeigt die Qualität als zweite Linie","Excel hält Spalte A für Daten. Diagramm → Daten auswählen → Spalte A als Achsenbeschriftung festlegen."],["Bedingte Formatierung färbt alles grün","Als Grenze 90 statt 0,9 eingegeben, oder umgekehrt. Prozent ist intern 0,9."],["Diagramm ohne Einheit","Achsentitel mit Einheit ergänzen: «Grösse (MB)»."]]]]},
+  {min:"32–40 Min. · Teil 3", title:"Die Daten deuten", blocks:[
+    ["p","Ein Diagramm ist erst fertig, wenn es eine Aussage hat. Schreibe einen Satz direkt unter das Diagramm, der die wichtigste Erkenntnis nennt."],
+    ["calc",[["Ab welcher Stufe > 90 % Einsparung?","Qualität 90"],["Grösse bei 90 statt 100","6,8 statt 12,4 MB"],["Aussage","«Qualität 90 spart 45 % gegenüber 100, sichtbar ist es kaum.»"]],"Beispiel"],
+    ["merk","Ein gutes Diagramm beantwortet eine Frage. Schreibe die Antwort als Satz dazu."],
+    ["praxis","Praxis · selbständig",["Füge die Ergebnisse deines Blindtests als Spalte E hinzu («sichtbar: ja/nein»). Passt die Grenze, die deine Testperson gesehen hat, zu deiner Kurve?"]],
+    ["deep","Zwei Achsen in einem Diagramm",["Du kannst Grösse und Einsparung im selben Diagramm zeigen: Einsparung als zweite Datenreihe einfügen → Datenreihe formatieren → Sekundärachse. Überlege danach: Wird das Diagramm verständlicher oder nur voller?"]]]}],
+ quiz:[
+  {q:"Welcher Diagrammtyp zeigt einen Verlauf am besten?", o:["Kreis","Linie","Tabelle","Text"], a:1, e:"Eine Linie verbindet die Werte und zeigt die Entwicklung."},
+  {q:"Was gehört an jede Achse?", o:["eine Farbe","ein Titel mit Einheit","ein Rahmen","nichts"], a:1, e:"Ohne Einheit weiss niemand, was die Zahlen bedeuten."},
+  {q:"Bedingte Formatierung «grösser als 0,9» färbt…", o:["Zellen über 90 %","alle Zellen","Zellen unter 90 %","nur Text"], a:0, e:"0,9 ist intern 90 %."},
+  {q:"Excel zeichnet die Qualität als eigene Linie. Lösung?", o:["Diagramm löschen","Spalte A als Achsenbeschriftung festlegen","Werte in Text umwandeln","Kreisdiagramm wählen"], a:1, e:"Über «Daten auswählen» die Achsenbeschriftung festlegen."},
+  {q:"Wann ist ein Diagramm fertig?", o:["wenn es bunt ist","wenn es eine klare Aussage hat","wenn es gross ist","nie"], a:1, e:"Titel, Achsen, Einheit und eine Aussage."}],
+ summary:["Säulen vergleichen, Linien zeigen Verläufe.","Titel und Achsentitel mit Einheit gehören dazu.","Bedingte Formatierung färbt automatisch nach einer Regel.","Ein Diagramm braucht eine Aussage in einem Satz."]},
+
+/* ---------------- W9 · L1 ---------------- */
+"w9-A":{title:"Speichermedien & Backup", q:"Was passiert mit deinen Fotos, wenn morgen deine Festplatte kaputt geht?", dur:"45 Min.", checkMin:"40–45 Min.",
+ goals:["HDD, SSD, Speicherkarte und Cloud nach Geschwindigkeit, Kosten und Risiko vergleichen","Übertragungsdauern berechnen und Megabit von Megabyte unterscheiden","den Preis pro Gigabyte berechnen","eine Backup-Strategie nach der 3-2-1-Regel planen"],
+ gloss:[["HDD","Festplatte mit drehender Magnetscheibe"],["SSD","Flash-Speicher ohne bewegliche Teile"],["MB/s","Megabyte pro Sekunde (Speicher)"],["Mbit/s","Megabit pro Sekunde (Internet), ÷ 8 = MB/s"],["Backup","Sicherheitskopie"],["3-2-1-Regel","3 Kopien, 2 Medien, 1 ausser Haus"]],
+ material:["Eine alte Festplatte oder SSD zum Anschauen (wenn vorhanden)","Speicherkarte der Kamera (Aufdruck ablesen: U3, V30 …)","Internet-Speedtest (z. B. im Browser)"],
+ sections:[
+  {min:"0–5 Min. · Einstieg", title:"Der schlimmste Fall", blocks:[
+    ["p","Stell dir vor: Du hast 3'000 Fotos aus einem Jahr auf einer einzigen Festplatte. Sie fällt vom Tisch. Was ist noch da? Festplatten gehen nicht «vielleicht» kaputt, sondern irgendwann sicher. Die Frage ist nur, ob du dann eine Kopie hast."]]},
+  {min:"5–18 Min. · Teil 1", title:"Wie Speicher funktioniert", blocks:[
+    ["fig","storageInside","Festplatte und SSD von innen","Eine HDD arbeitet mechanisch, eine SSD rein elektronisch. Das macht den Unterschied bei Geschwindigkeit und Robustheit."],
+    ["table",["Medium","Funktionsweise","Schreiben (Richtwert)","Stärke","Schwäche"],[["HDD","Magnetscheibe dreht sich","150–250 MB/s","viel Platz, günstig","stossempfindlich, langsam"],["SSD (SATA)","Flash-Chips","ca. 550 MB/s","schnell, robust","teurer pro GB"],["SSD (NVMe)","Flash-Chips, direkte Anbindung","2'000–7'000 MB/s","sehr schnell","teurer, wird warm"],["SD-Karte","Flash-Chips","30–90 MB/s (U3/V30)","klein, für die Kamera","leicht zu verlieren"],["Cloud","Server im Rechenzentrum","je nach Internet-Upload","ausser Haus, überall","Abo, abhängig vom Internet"]]],
+    ["merk","HDD: viel Platz für wenig Geld, aber mechanisch. SSD und Karte: Flash, schnell und robust. Cloud: sicher ausser Haus, aber vom Internet abhängig."]]},
+  {min:"18–30 Min. · Teil 2", title:"Wie lange dauert die Übertragung?", blocks:[
+    ["formula","Übertragungsdauer = Datenmenge ÷ Geschwindigkeit"],
+    ["explore","Ein Fototag auf verschiedene Medien","transfer","Verschiebe die Datenmenge. Achte besonders auf die Cloud."],
+    ["p","Achtung bei der Einheit: Speicher wird in **Megabyte** pro Sekunde (MB/s) angegeben, Internetanschlüsse in **Megabit** pro Sekunde (Mbit/s). 1 Byte = 8 Bit, also teilst du durch 8. Ein Upload von 50 Mbit/s schafft nur 6,25 MB/s."],
+    ["calc",[["32 GB = 32'000 MB","Datenmenge"],["SSD (SATA): 32'000 ÷ 550","58 s"],["Cloud: 50 Mbit/s ÷ 8","6,25 MB/s"],["32'000 ÷ 6,25","5'120 s ≈ 85 min"]],"Beispielrechnung: ein Fototag mit 32 GB"],
+    ["merk","Internetangaben sind in Megabit. Teile durch 8, um Megabyte pro Sekunde zu erhalten."]]},
+  {min:"30–40 Min. · Teil 3", title:"Kosten und die 3-2-1-Regel", blocks:[
+    ["formula","Preis pro GB = Preis ÷ Kapazität in GB"],
+    ["calc",[["Externe HDD: 89 CHF ÷ 4'000 GB","0,022 CHF/GB"],["Externe SSD: 99 CHF ÷ 1'000 GB","0,099 CHF/GB"],["SD-Karte: 25 CHF ÷ 128 GB","0,195 CHF/GB"]],"Beispielrechnung (Richtpreise, schwanken stark)"],
+    ["fig","backup321","Die Backup-Regel 3-2-1","Ein Brand, ein Diebstahl oder ein Defekt trifft nie alle drei Kopien gleichzeitig."],
+    ["p","Ein **Backup** ist eine Kopie, die du im Notfall wirklich wiederherstellen kannst. Die **3-2-1-Regel** schützt gegen die häufigsten Fälle: Defekt (2 Medien), versehentliches Löschen (3 Kopien) und Brand oder Diebstahl (1 ausser Haus)."],
+    ["merk","3 Kopien, 2 verschiedene Medien, 1 davon ausser Haus. Ein Backup, das nie getestet wurde, ist nur eine Hoffnung."],
+    ["praxis","Praxis · selbständig",["Lies auf deiner Speicherkarte die Angaben ab (Kapazität, U1/U3, V30). Miss mit einem Speedtest deinen Upload. Wie lange würde es dauern, deine Fotos von Woche 1 bis heute in die Cloud zu laden?"]],
+    ["deep","Auch Flash vergisst",["Flash-Speicher hält Daten als elektrische Ladung. Liegt eine SSD oder Speicherkarte jahrelang ohne Strom in der Schublade, kann diese Ladung langsam verloren gehen. Für Archive gilt darum: Backups regelmässig anschliessen, prüfen und alle paar Jahre auf neue Medien kopieren."]]]}],
+ quiz:[
+  {q:"Welches Medium ist stossempfindlich, weil es bewegliche Teile hat?", o:["SSD","HDD","SD-Karte","Cloud"], a:1, e:"In der HDD dreht sich eine Scheibe, ein Lesekopf schwebt darüber."},
+  {q:"Dein Internet-Upload ist 80 Mbit/s. Wie viele MB/s sind das?", o:["80","640","10","8"], a:2, e:"80 ÷ 8 = 10 MB/s."},
+  {q:"10'000 MB auf eine SSD mit 500 MB/s. Wie lange?", o:["2 s","20 s","200 s","5'000 s"], a:1, e:"10'000 ÷ 500 = 20 Sekunden."},
+  {q:"Was heisst die «1» in der 3-2-1-Regel?", o:["1 Festplatte reicht","1 Kopie ausser Haus","1 Backup pro Jahr","1 TB Speicher"], a:1, e:"Schutz gegen Brand oder Diebstahl."},
+  {q:"Eine 2-TB-Festplatte kostet 70 CHF. Preis pro GB?", o:["0,035 CHF","0,35 CHF","3,5 CHF","35 CHF"], a:0, e:"70 ÷ 2'000 = 0,035 CHF pro GB."}],
+ summary:["HDD günstig und gross, SSD schnell und robust, Cloud ausser Haus.","Übertragungsdauer = Datenmenge ÷ Geschwindigkeit. Mbit/s ÷ 8 = MB/s.","Preis pro GB = Preis ÷ Kapazität.","Backup nach 3-2-1 und regelmässig testen."]},
+
+/* ---------------- W9 · L2 ---------------- */
+"w9-B":{title:"Excel: Storage Calculator", q:"Wie entscheidet Excel für dich, ob ein Speicher reicht?", dur:"45 Min.", checkMin:"40–45 Min.",
+ goals:["mit WENN eine Entscheidung in Excel treffen","Vergleichsoperatoren (<, >, <=, >=, =) anwenden","Speicherbedarf, Übertragungsdauer und Preis pro GB berechnen","den Storage Calculator als zweiten Baustein fertigstellen"],
+ gloss:[["WENN","=WENN(Bedingung;dann;sonst)"],["Bedingung","Vergleich, der wahr oder falsch ist"],["Vergleichsoperator","<, >, <=, >=, =, <>"],["Text in Formeln","steht in Anführungszeichen: \"reicht\""]],
+ material:["Laptop mit Excel","Image Calculator und Speicherkarten-Rechner aus Modul 1","drei recherchierte Angebote (Speicher)"],
+ sections:[
+  {min:"0–5 Min. · Einstieg", title:"Eine Frage, eine Antwort", blocks:[
+    ["p","Bisher hat Excel nur gerechnet. Jetzt soll es entscheiden: «Reicht die Festplatte oder nicht?» Dafür gibt es die Funktion **WENN**. Damit wird dein Rechner zum Berater, der auf eine Frage mit einem Satz antwortet."]]},
+  {min:"5–15 Min. · Teil 1", title:"Die WENN-Funktion", blocks:[
+    ["fig","wennLogic","WENN als Entscheidung","Excel prüft die Bedingung. Ist sie wahr, kommt der erste Wert, sonst der zweite."],
+    ["table",["Zeichen","Bedeutung","Beispiel"],[["<","kleiner als","B8<B5"],["<=","kleiner oder gleich","B8<=B5"],[">","grösser als","B9>0,9"],[">=","grösser oder gleich","B3>=1000"],["=","gleich","C2=\"ja\""],["<>","ungleich","C2<>\"ja\""]]],
+    ["merk","=WENN(Bedingung;dann;sonst). Text steht in Anführungszeichen, Zahlen nicht."]]},
+  {min:"15–32 Min. · Teil 2", title:"Den Storage Calculator bauen", blocks:[
+    ["sheet",{title:"Storage Calculator",cols:["A","B","C"],rows:[
+      [{v:"Storage Calculator",c:"h"},"",""],[{v:"Eingabe",c:"h"},"",""],
+      ["Anzahl Fotos",{v:"3000",c:"in"},"Stück"],["Ø Dateigrösse",{v:"25",c:"in"},"MB"],["Kapazität Speicher",{v:"1000",c:"in"},"GB"],["Geschwindigkeit",{v:"550",c:"in"},"MB/s"],["Preis Speicher",{v:"99",c:"in"},"CHF"],
+      [{v:"Ergebnis",c:"h"},"",""],
+      ["Speicherbedarf",{v:"75",f:"=B3*B4/1000"},"GB"],["Platz frei",{v:"925",f:"=B5-B9"},"GB"],["Reicht der Speicher?",{v:"reicht",f:"=WENN(B9<=B5;\"reicht\";\"reicht nicht\")",c:"out"},""],
+      ["Übertragungsdauer",{v:"2.3",f:"=RUNDEN(B3*B4/B6/60;1)"},"min"],["Preis pro GB",{v:"0.099",f:"=RUNDEN(B7/B5;3)"},"CHF"],["Fotos, die noch Platz haben",{v:"37000",f:"=ABRUNDEN(B10*1000/B4;0)"},"Stück"]],
+      note:"Beispiel: 3'000 RAW-Fotos auf einer externen 1-TB-SSD. Klicke auf «Formeln anzeigen»."}],
+    ["steps",[["Aufbau wie in Woche 4","Eingabe oben (gelb), Ergebnis unten, Einheiten in Spalte C."],["Speicherbedarf","B9: **=B3*B4/1000** (MB in GB)."],["Entscheidung","B11: **=WENN(B9<=B5;\"reicht\";\"reicht nicht\")**"],["Übertragungsdauer","B12: **=RUNDEN(B3*B4/B6/60;1)**. Datenmenge in MB durch MB/s ergibt Sekunden, durch 60 Minuten."],["Preis pro GB","B13: **=RUNDEN(B7/B5;3)**"],["Testen","Setze die Anzahl Fotos auf 50'000. Wechselt die Antwort auf «reicht nicht»?"]]],
+    ["fehler",[["#NAME? in der WENN-Zelle","Anführungszeichen um den Text fehlen: \"reicht\"."],["Antwort ist immer «reicht»","Vergleich falsch herum (B5<=B9) oder GB mit MB verglichen."],["Übertragungsdauer viel zu klein","Durch 60 statt durch die Geschwindigkeit geteilt, oder umgekehrt. Einheiten von links nach rechts mitschreiben."]]]]},
+  {min:"32–40 Min. · Teil 3", title:"Drei Angebote vergleichen", blocks:[
+    ["p","Ein Berater zeigt nicht nur eine Lösung. Ergänze rechts drei Spalten für drei echte Angebote, die du recherchiert hast: zum Beispiel eine externe HDD, eine SSD und ein Cloud-Abo. Gleiche Formeln, nur mit anderen Eingaben."],
+    ["calc",[["HDD 4 TB, 89 CHF","0,022 CHF/GB · reicht · 7 min"],["SSD 1 TB, 99 CHF","0,099 CHF/GB · reicht · 2,3 min"],["Cloud 2 TB, 10 CHF/Monat","Kosten pro Jahr: 120 CHF · reicht · 3,3 h"]],"Beispielvergleich (3'000 RAW-Fotos)"],
+    ["merk","Der Storage Calculator beantwortet drei Fragen: Reicht es? Wie lange dauert es? Was kostet ein Gigabyte?"],
+    ["deep","Cloud gegen Festplatte über die Jahre",["Ein Cloud-Abo kostet jedes Jahr, eine Festplatte einmal. Lege eine Tabelle mit den Jahren 1 bis 6 an: Cloud-Kosten =Jahr*120, Festplatte =89 (alle 4 Jahre neu). Stelle beides als Liniendiagramm dar. Ab welchem Jahr ist die Festplatte günstiger? Was bekommst du bei der Cloud dafür zusätzlich?"]]]}],
+ quiz:[
+  {q:"Was liefert =WENN(5>3;\"ja\";\"nein\")?", o:["ja","nein","5","Fehler"], a:0, e:"5 ist grösser als 3, die Bedingung ist wahr."},
+  {q:"Warum stehen \"reicht\" und \"reicht nicht\" in Anführungszeichen?", o:["sieht schöner aus","weil es Text ist","weil es Zahlen sind","braucht es nicht"], a:1, e:"Text in Formeln immer in Anführungszeichen."},
+  {q:"Was bedeutet <= ?", o:["kleiner als","kleiner oder gleich","ungleich","grösser oder gleich"], a:1, e:"Auch genau gleich gilt als wahr."},
+  {q:"3'000 Fotos × 25 MB auf eine SSD mit 500 MB/s. Wie viele Minuten?", o:["2,5","25","150","0,25"], a:0, e:"75'000 ÷ 500 = 150 s = 2,5 min."},
+  {q:"#NAME? in einer WENN-Formel deutet meist auf…", o:["Division durch 0","fehlende Anführungszeichen","zu schmale Spalte","falsche Zahl"], a:1, e:"Excel hält den Text ohne Anführungszeichen für einen Namen."}],
+ summary:["=WENN(Bedingung;dann;sonst) trifft Entscheidungen.","Vergleiche mit <, >, <=, >=, =, <>. Text in Anführungszeichen.","Storage Calculator: Bedarf, reicht/reicht nicht, Dauer, Preis pro GB.","Drei Angebote nebeneinander machen den Rechner zum Berater."]},
+
+/* ---------------- W10 · L1 ---------------- */
+"w10-A":{title:"Checkpoint: Bausteine & Beratung planen", q:"Sind deine zwei neuen Bausteine fertig, und wie berätst du jemanden in 5 Minuten?", dur:"45 Min.", checkMin:"40–45 Min.",
+ goals:["Compression Lab und Storage Calculator mit einer Checkliste prüfen","ein Beratungsgespräch in vier Phasen planen","gute Fragen zum Bedarf einer Kundin stellen","eine Empfehlung mit Zahlen aus dem eigenen Rechner begründen"],
+ gloss:[["Bedarf","was die Kundin wirklich braucht"],["Offene Frage","Frage, auf die man nicht nur ja/nein antwortet"],["Empfehlung","begründeter Vorschlag"],["Rückfrage","Frage der Kundin, die du beantwortest"]],
+ material:["Compression Lab und Storage Calculator","eine Person, die die «Kundin» spielt","Kamera zum Filmen in Lektion 2"],
+ sections:[
+  {min:"0–12 Min. · Teil 1", title:"Qualitätscheck der Bausteine", blocks:[
+    ["table",["Kriterium","Prüffrage"],[["Eingaben","Sind alle Eingabezellen gelb und nur sie?"],["Absolute Bezüge","Stimmen alle Zeilen, wenn du eine Formel nach unten ziehst?"],["Diagramm","Hat das Diagramm Titel, Achsentitel mit Einheit und einen Satz mit der Aussage?"],["Bedingte Formatierung","Wird die Einsparung über 90 % grün?"],["WENN","Wechselt die Antwort, wenn der Bedarf grösser wird als der Speicher?"],["Einheiten","Steht neben jedem Ergebnis eine Einheit?"],["Testfall","3'000 Fotos × 25 MB = 75 GB?"],["Fehler","Kein #DIV/0!, #NAME? oder #####?"]]],
+    ["merk","Ein Baustein ist fertig, wenn eine andere Person ihn ohne Erklärung richtig bedienen kann. Das gilt seit Woche 5."]]},
+  {min:"12–25 Min. · Teil 2", title:"Ein Beratungsgespräch in 5 Minuten", blocks:[
+    ["fig","consultPlan","Zeitplan für 5 Minuten","Erst zuhören, dann rechnen. Die Empfehlung bekommt einen eigenen Teil."],
+    ["table",["Phase","Was du tust","Beispiel"],[["Bedarf klären","Fragen stellen, zuhören, Zahlen notieren","«Wie viele Fotos machst du ungefähr im Jahr?»"],["Optionen zeigen","Storage Calculator live mit ihren Zahlen","«Mit 3'000 Fotos brauchst du 75 GB pro Jahr.»"],["Empfehlung","eine Lösung vorschlagen und mit Zahlen begründen","«Ich empfehle eine SSD plus Cloud: 3-2-1.»"],["Fragen","Rückfragen beantworten","«Warum nicht einfach eine grosse Speicherkarte?»"]]],
+    ["merk","Eine gute Beratung beginnt mit Fragen, nicht mit der Lösung."]]},
+  {min:"25–34 Min. · Teil 3", title:"Gute Fragen stellen", blocks:[
+    ["list",["**Offene Fragen** statt Ja/Nein: «Was fotografierst du am liebsten?» statt «Fotografierst du viel?»","**Nach Zahlen fragen:** Fotos pro Jahr, Kamera, Format, Budget, wie lange aufbewahren.","**Nach dem Wichtigsten fragen:** «Was wäre am schlimmsten: Fotos verlieren, zu viel bezahlen oder zu lange warten?»","**Zusammenfassen:** «Habe ich richtig verstanden, dass …?»"]],
+    ["explore","Kundinnen und Kunden zum Üben","customer","Rechne zuerst selbst, dann vergleiche mit der Lösung. Übe die Fragen dazu laut."],
+    ["fehler",[["Sofort ein Produkt nennen","Zuerst mindestens drei Fragen stellen."],["Fachbegriffe ohne Erklärung","«NVMe» heisst für die Kundin nichts. Lieber: «sehr schnelle SSD»."],["Nur eine Option zeigen","Zwei bis drei Optionen mit Zahlen vergleichen, dann empfehlen."],["Keine Begründung","Jede Empfehlung mit einer Zahl aus dem Calculator belegen."]]]]},
+  {min:"34–40 Min. · Teil 4", title:"Probedurchlauf", blocks:[
+    ["p","Spiele das Gespräch einmal mit einer Person durch, die die Kundin spielt. Der Timer zeigt dir die vier Phasen."],
+    ["explore","5-Minuten-Timer","timer5"],
+    ["praxis","Praxis · selbständig",["Bereite einen Spickzettel mit deinen fünf wichtigsten Fragen vor. Übe das Gespräch bis zur nächsten Lektion noch einmal mit einer anderen Person."]]]}],
+ quiz:[
+  {q:"Womit beginnt ein gutes Beratungsgespräch?", o:["mit der Empfehlung","mit Fragen zum Bedarf","mit dem Preis","mit Fachbegriffen"], a:1, e:"Erst verstehen, was die Kundin braucht."},
+  {q:"Welche Frage ist offen?", o:["«Hast du viele Fotos?»","«Was fotografierst du am liebsten?»","«Willst du eine SSD?»","«Reicht dir 1 TB?»"], a:1, e:"Darauf kann man nicht nur ja oder nein antworten."},
+  {q:"Kundin: 4'000 Fotos/Jahr à 5 MB, 5 Jahre. Speicherbedarf?", o:["20 GB","100 GB","1 TB","4 GB"], a:1, e:"4'000 × 5 × 5 = 100'000 MB = 100 GB."},
+  {q:"Wie begründest du eine Empfehlung am besten?", o:["«Das ist halt gut»","mit einer Zahl aus dem Calculator","mit dem Markennamen","gar nicht"], a:1, e:"Zahlen machen die Empfehlung nachvollziehbar."}],
+ summary:["Bausteine mit der Checkliste prüfen und testen lassen.","5 Minuten: Bedarf, Optionen, Empfehlung, Fragen.","Offene Fragen stellen, zusammenfassen.","Jede Empfehlung mit einer Zahl belegen."]},
+
+/* ---------------- W10 · L2 ---------------- */
+"w10-B":{title:"Beratungsgespräch & Rückblick Modul 2", q:"Wie gut hast du beraten, und was nimmst du aus Modul 2 mit?", dur:"45 Min.", checkMin:"38–45 Min.",
+ goals:["ein Beratungsgespräch mit dem Storage Calculator führen","Rückfragen ruhig und mit Zahlen beantworten","die eigene Präsentation mit dem Feedback-Raster einschätzen und mit Stufe 1 vergleichen","die Zusammenhänge von Modul 2 erklären"],
+ gloss:[["Stufe 2","Beratungsgespräch, 5 Minuten"],["Selbsteinschätzung","eigene Bewertung vor dem Feedback"],["Fortschritt","Vergleich mit Stufe 1"]],
+ material:["Kamera oder Smartphone mit Stativ","Storage Calculator und Compression Lab","Feedback-Raster im Dashboard (Modul 2)","Video von Stufe 1 zum Vergleich"],
+ sections:[
+  {min:"0–14 Min. · Teil 1", title:"Das Beratungsgespräch", blocks:[
+    ["steps",[["Vorbereiten (3 Min.)","Kamera aufstellen, Storage Calculator öffnen, Spickzettel mit Fragen bereitlegen."],["Gespräch (5 Min.)","Die Lehrperson spielt eine Kundin mit einem eigenen Profil, das du vorher nicht kennst. Sie stellt mindestens zwei Rückfragen."],["Selbsteinschätzung (2 Min.)","Bewerte dich mit dem Raster unten, bevor du Feedback bekommst."],["Feedback (4 Min.)","Vergleicht eure Einschätzungen. Was ist besser als bei Stufe 1?"]]],
+    ["merk","Auf eine Rückfrage, die du nicht sofort beantworten kannst, darfst du sagen: «Das rechne ich kurz nach.» Und dann den Calculator benutzen."]]},
+  {min:"14–22 Min. · Teil 2", title:"Das Feedback-Raster, Stufe 2", blocks:[
+    ["rubric",[
+      ["Aufbau","kein Aufbau erkennbar","Phasen vorhanden, Reihenfolge unklar","Bedarf, Optionen, Empfehlung klar erkennbar","roter Faden, Empfehlung greift den Bedarf auf"],
+      ["Verständlichkeit","Fachbegriffe unerklärt","teilweise verständlich","Kundin versteht die Empfehlung","Zahlen verständlich übersetzt («so viel wie …»)"],
+      ["Visualisierung","Calculator nicht genutzt","Calculator gezeigt, aber nicht erklärt","Calculator live mit Kundendaten","Calculator führt sichtbar zur Empfehlung"],
+      ["Auftreten","abgelesen, kein Blickkontakt","unsicher bei Rückfragen","ruhig, Blickkontakt, hört zu","sicher bei Rückfragen, fasst zusammen, Zeit eingehalten"]]],
+    ["p","Neu gegenüber Stufe 1: Du sprichst nicht vor Publikum, sondern mit einer Person. Zuhören und auf Rückfragen eingehen zählen deshalb mehr."]]},
+  {min:"22–30 Min. · Teil 3", title:"Das Video auswerten", blocks:[
+    ["steps",[["Gesprächsanteile","Wer hat mehr gesprochen: du oder die Kundin? In der ersten Minute sollte sie mehr sprechen."],["Rückfragen","Wie hast du reagiert? Ruhig, mit Zahlen, oder ausweichend?"],["Vergleich mit Stufe 1","Schau 30 Sekunden deines Videos aus Woche 5. Was ist besser geworden?"],["Notieren","Eine Stärke, die du behalten willst. Ein Ziel für Stufe 3 (Live-Experiment, 7 Min.)."]]]]},
+  {min:"30–38 Min. · Teil 4", title:"Rückblick: Modul 2 in einer Kette", blocks:[
+    ["fig","conceptMap2","Modul 2 im Überblick","Von der Datei über die Komprimierung bis zum Speicher: Am Ende stehen zwei neue Bausteine des Photography Calculators."],
+    ["p","Erkläre die Kette in eigenen Worten. Verbinde sie mit Modul 1: Dort hast du berechnet, wie gross ein Foto unkomprimiert ist. In Modul 2 hast du gelernt, wie es kleiner wird und wo es sicher liegt."],
+    ["merk","Ein Foto wird durch Komprimierung klein und durch Backups sicher. Der Storage Calculator verbindet beides mit echten Zahlen.","Das Wichtigste aus Modul 2"],
+    ["praxis","Lernjournal",["Schreibe im Dashboard ins Lernjournal von Woche 10: Wie hat sich dein Präsentieren seit Stufe 1 verändert? Was nimmst du aus Modul 2 mit?"]]]}],
+ quiz:[
+  {q:"Welches Format ist verlustfrei?", o:["JPEG","HEIC","PNG","WebP mit Verlust"], a:2, e:"PNG speichert jedes Pixel exakt."},
+  {q:"Warum wird ein Foto vom Himmel als JPEG kleiner als eines von Laub?", o:["weniger Pixel","mehr Wiederholung","andere Kamera","weniger Farben im Sensor"], a:1, e:"Ruhige Flächen lassen sich stark komprimieren."},
+  {q:"72 MB auf 7,2 MB. Einsparung?", o:["10 %","72 %","90 %","7,2 %"], a:2, e:"1 − 7,2 ÷ 72 = 0,9 = 90 %."},
+  {q:"Was hält $B$2 beim Kopieren fest?", o:["nur die Spalte","nur die Zeile","Spalte und Zeile","nichts"], a:2, e:"Beide $-Zeichen fixieren den Bezug vollständig."},
+  {q:"Welche JPEG-Qualität ist meist der beste Kompromiss?", o:["100","80–90","40","10"], a:1, e:"Deutlich kleiner, kaum sichtbarer Unterschied."},
+  {q:"Upload 40 Mbit/s. Wie viele MB/s?", o:["40","5","320","4"], a:1, e:"40 ÷ 8 = 5 MB/s."},
+  {q:"Was liefert =WENN(B9<=B5;\"reicht\";\"reicht nicht\") bei B9 = 1200, B5 = 1000?", o:["reicht","reicht nicht","1200","Fehler"], a:1, e:"1200 ist nicht kleiner oder gleich 1000."},
+  {q:"Was bedeutet 3-2-1?", o:["3 Kameras, 2 Objektive, 1 Stativ","3 Kopien, 2 Medien, 1 ausser Haus","3 TB, 2 SSDs, 1 Cloud","3 Jahre, 2 Backups, 1 Test"], a:1, e:"Die Backup-Regel aus Woche 9."}],
+ summary:["Beratung: zuhören, rechnen, empfehlen, Rückfragen beantworten.","Feedback-Raster Stufe 2 mit Stufe 1 vergleichen.","Format → Komprimierung → Qualität → Speicher → Backup.","Weiter geht es mit Modul 3: Was macht die Kamera mathematisch?"]}
 };
 const THEORY={}; Object.keys(LESSON).forEach(k=>THEORY[k]=routeOf(k));
 
@@ -1815,7 +2416,7 @@ function installCard(){
       h("ol",{},...steps.map(t=>h("li",{text:t}))), row),
     h("div",{class:"qr",title:"Mit dem Handy scannen"},h("img",{src:"icons/qr.png",alt:"QR-Code zur App"})));
 }
-const APP_VERSION="2026-12-01 · Dunkelkammer";
+const APP_VERSION="2026-12-01 · Modul 2";
 function initApp(){
   const ver=document.getElementById("ver"); if(ver) ver.textContent="Version "+APP_VERSION;
   try{ navigator.storage?.persist?.(); }catch(e){}
