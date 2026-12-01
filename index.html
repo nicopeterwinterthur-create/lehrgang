@@ -1,0 +1,1900 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bit &amp; Blende</title>
+<meta name="description" content="Lehrgang Informatik und Fotografie: in 20 Wochen zum eigenen Photography Calculator in Excel.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#5A6E48">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bit &amp; Blende">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font-size:14px;font-family:system-ui,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<style>
+/* Layout: Hopper-Band mit «Jetzt dran» → Modulkarten → Moduldetail (Wochen nach Lektionen) → Theorielektionen nach Kursstandard */
+/* Palette: Hopper (Little Greene No. 297, #5A6E48) als Leitfarbe, helles Steingrün, gedämpfter Ocker für Licht und Praxis */
+:root{
+  color-scheme:light;
+  --bg:#F3F3EE; --surface:#FCFCF9; --sunk:#E8EAE1; --fg:#22291F; --muted:#5F6858; --line:#D7DBCD;
+  --accent:#5A6E48; --accent-ink:#EEF0E5; --accent-soft:#E0E6D6; --amber:#94692B; --amber-soft:#F2E7D0;
+  --ok:#4A5D3C; --band:#5A6E48; --band-ink:#EEF0E5; --band-muted:#CDD5C0; --band-card:#4D603D; --on-dark:#EEF0E5;
+  --ch-r:#C0504A; --ch-g:#5C9A55; --ch-b:#4C70B0;
+  --f-display:"Outfit","Figtree",system-ui,sans-serif; --f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"DM Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1120px;margin:0 auto;display:grid;gap:20px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2;font-weight:600;letter-spacing:-.005em}
+h1{font-size:clamp(2rem,4vw,2.75rem);font-weight:600;letter-spacing:-.015em}
+h2{font-size:1.4rem;font-weight:600}
+h3{font-size:1.08rem;font-weight:600}
+p{margin:0}
+b,strong{font-weight:600}
+.mono{font-family:var(--f-body);font-variant-numeric:tabular-nums;font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-body);font-weight:600;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:7px 12px;cursor:pointer;font-weight:500;font-size:.88rem}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.onband{background:var(--band-ink);border-color:var(--band-ink);color:var(--band)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:12px;min-width:0}
+.note{font-size:.8rem;color:var(--muted)}
+.list{margin:0;padding-left:18px;display:grid;gap:4px}
+.pill{font-family:var(--f-body);font-weight:600;font-size:.72rem;padding:1px 7px;border-radius:99px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.pill.on{background:var(--accent);color:var(--accent-ink)}
+.pill.ok{background:var(--ok);color:var(--accent-ink)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-body);font-weight:600;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* Kopf */
+.head{background:var(--band);color:var(--band-ink);border-radius:14px;padding:26px max(20px,3vw);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:20px 32px;align-items:center}
+.head .sub{color:var(--band-muted);max-width:58ch}
+.head .eyebrow{color:var(--band-muted)}
+.now{background:var(--band-card);border-radius:10px;padding:16px;display:grid;gap:8px}
+.now .wk{font-family:var(--f-display);font-size:1.25rem;font-weight:600}
+.now .ntask{font-size:.9rem;color:var(--band-muted)}
+.now .row{display:flex;gap:8px;flex-wrap:wrap}
+.now .btn.ghost{background:transparent;border-color:var(--band-muted);color:var(--band-ink)}
+.kpis{display:flex;gap:22px;flex-wrap:wrap;margin-top:6px}
+.kpis div{display:grid}
+.kpis b{font-family:var(--f-display);font-variant-numeric:tabular-nums;font-size:1.45rem;font-weight:500}
+.kpis span{font-size:.72rem;color:var(--band-muted)}
+@media (max-width:760px){.head{grid-template-columns:1fr}}
+
+/* Reiter */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px 9px;cursor:pointer;color:var(--muted);font-weight:500}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+
+/* Übersicht */
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:980px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.mgrid{grid-template-columns:1fr}}
+.mcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px;text-align:left;cursor:pointer;align-content:start;min-width:0}
+.mcard:hover{border-color:var(--accent)}
+.mcard.current{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.mcard.locked{opacity:.72}
+.mcard .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mcard .q{font-size:.88rem;color:var(--muted)}
+.wcells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.wcell{font-family:var(--f-body);font-variant-numeric:tabular-nums;font-size:.7rem;text-align:center;padding:3px 0;border-radius:4px;background:var(--sunk);color:var(--muted)}
+.wcell.done{background:var(--ok);color:var(--accent-ink)}
+.wcell.cur{background:var(--accent-soft);color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.prog{height:6px;border-radius:3px;background:var(--sunk);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent)}
+.mcard .parts{display:grid;gap:2px;font-size:.82rem}
+.mcard .parts span::before{content:"○ ";color:var(--muted)}
+.mcard .parts span.ok::before{content:"● ";color:var(--ok)}
+.calcrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{font-size:.8rem;border:1px dashed var(--line);border-radius:99px;padding:3px 10px;color:var(--muted)}
+.chip.ok{border-style:solid;border-color:var(--accent);background:var(--accent-soft);color:var(--fg)}
+
+/* Moduldetail */
+.module{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media (max-width:900px){.module{grid-template-columns:1fr}}
+.mhead{display:grid;gap:6px}
+.mhead .q{font-size:1.05rem;color:var(--muted)}
+.lockbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--amber-soft);border-radius:8px;padding:10px 12px;font-size:.9rem}
+.weeks{display:grid;gap:10px}
+.week{background:var(--surface);border:1px solid var(--line);border-radius:10px;min-width:0}
+.week.current{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.week>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px}
+.week>summary::-webkit-details-marker{display:none}
+.frame{font-family:var(--f-body);font-variant-numeric:tabular-nums;font-size:.78rem;border:1px solid var(--line);border-radius:4px;text-align:center;padding:4px 0;color:var(--muted)}
+.week.done .frame{background:var(--ok);border-color:var(--ok);color:var(--accent-ink)}
+.week.current .frame{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.week .wt{font-weight:600}
+.week .wf{font-size:.85rem;color:var(--muted)}
+.week .cnt{font-family:var(--f-body);font-variant-numeric:tabular-nums;font-size:.8rem;color:var(--muted);white-space:nowrap}
+.wbody{padding:14px;display:grid;gap:14px;border-top:1px solid var(--line)}
+.lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.lgrid{grid-template-columns:1fr}}
+.lcard{background:var(--bg);border-radius:8px;padding:12px;display:grid;gap:6px;align-content:start;min-width:0}
+.lcard h4{margin:0;font-family:var(--f-body);font-weight:600;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lcard .btn{justify-self:start;margin-bottom:4px}
+.task{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;font-size:.9rem;line-height:1.45}
+.task input{width:17px;height:17px;margin:2px 0 0;accent-color:var(--accent)}
+.task label{cursor:pointer}
+.task.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.tag{display:inline-block;font-family:var(--f-body);font-weight:600;font-size:.7rem;padding:0 5px;border-radius:4px;margin-right:5px;vertical-align:1px;background:var(--sunk);color:var(--muted)}
+.tag.foto{background:var(--amber-soft);color:var(--amber)}
+.tag.excel{background:var(--accent-soft);color:var(--accent)}
+.tag.vertiefung{border:1px solid var(--amber);background:transparent;color:var(--amber)}
+.tag.praes{background:var(--fg);color:var(--bg)}
+.formula{font-family:var(--f-mono);font-size:.88rem;background:var(--sunk);border-radius:6px;padding:8px 12px;overflow-x:auto;white-space:nowrap}
+.journal{display:grid;gap:6px}
+.journal label{font-size:.85rem;color:var(--muted)}
+textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 10px;min-height:72px;resize:vertical;width:100%}
+textarea:disabled{opacity:.6}
+.side{display:grid;gap:16px;position:sticky;top:16px}
+@media (max-width:900px){.side{position:static}}
+.stage .dur{font-family:var(--f-body);font-weight:600;font-size:.82rem;color:var(--amber)}
+.raster{display:grid;gap:8px}
+.crit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-size:.88rem}
+.dots{display:flex;gap:4px}
+.dot{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-family:var(--f-body);font-variant-numeric:tabular-nums;font-size:.75rem;cursor:pointer;padding:0}
+.dot.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.dot:disabled{cursor:default}
+
+/* Lektionsbausteine (Kursstandard) */
+.lesson-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start}
+@media (max-width:900px){.lesson-grid{grid-template-columns:1fr}}
+.tsec{scroll-margin-top:16px;gap:14px}
+.tsec .min{font-family:var(--f-body);font-weight:600;font-size:.8rem;color:var(--amber)}
+.tsec p,.tsec li{max-width:68ch}
+.merk{background:var(--accent-soft);border-radius:8px;padding:12px 14px;display:grid;gap:4px}
+.merk .eyebrow{color:var(--accent)}
+.merk p{font-weight:500}
+.deep{border:1.5px solid var(--amber);border-radius:8px;padding:12px 14px;display:grid;gap:6px}
+.deep .eyebrow{color:var(--amber)}
+.praxis{border:1px dashed var(--amber);background:var(--amber-soft);border-radius:8px;padding:12px 14px;display:grid;gap:8px}
+.praxis .eyebrow{color:var(--amber)}
+.calc{background:var(--sunk);border-radius:8px;padding:12px 14px;display:grid;gap:6px}
+.calc .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;font-size:.9rem;border-bottom:1px dashed var(--line);padding-bottom:5px}
+.calc .row:last-child{border-bottom:0;font-weight:600}
+.calc .row .mono{text-align:right}
+.explore{border:1px solid var(--accent);border-radius:10px;padding:14px;display:grid;gap:12px;background:var(--surface)}
+.explore>.eyebrow{color:var(--accent)}
+figure{margin:0;display:grid;gap:8px}
+.figbody{overflow-x:auto}
+.figbody svg{display:block;width:100%;min-width:520px;height:auto}
+figcaption{font-size:.82rem;color:var(--muted)}
+figcaption b{color:var(--fg)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.flow .st{border-radius:8px;padding:8px 10px;display:grid;gap:1px;font-size:.78rem;color:var(--muted);flex:1 1 110px;min-width:0;background:var(--sunk)}
+.flow .st b{font-size:.88rem;color:var(--fg);font-family:var(--f-display)}
+.flow .st.l{background:var(--amber-soft)}
+.flow .st.d{background:var(--accent);color:var(--accent-ink)}
+.flow .st.d b{color:var(--accent-ink)}
+
+/* Diagramme */
+.dg text{font-family:var(--f-body);font-size:13px;fill:var(--fg)}
+.dg text.sm{font-size:11.5px;fill:var(--muted)}
+.dg text.mono{font-family:var(--f-mono)}
+.dg text.inv{fill:var(--on-dark);font-family:var(--f-mono);font-size:12px;font-weight:500}
+.dg .light{stroke:var(--amber);stroke-width:2;fill:none}
+.dg .f-light{fill:var(--amber)}
+.dg .glass{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.dg .dev{fill:var(--muted)}
+.dg .sensor{fill:var(--accent)}
+.dg .wall{stroke:var(--fg);stroke-width:2;fill:none}
+.dg .charge{fill:var(--accent);opacity:.85}
+.dg .axis{stroke:var(--fg);stroke-width:1.2;fill:none}
+.dg .grid{stroke:var(--line);stroke-width:1;fill:none}
+.dg .step{stroke:var(--accent);stroke-width:2.5;fill:none}
+.dg .dash{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+.dg .tree{fill:var(--accent)}
+.dg .trunk{fill:var(--amber)}
+.dg .arrow{stroke:var(--muted);stroke-width:1.5;fill:none}
+.dg .arrowhead{fill:var(--muted)}
+.dg .cr{fill:var(--ch-r)} .dg .cg{fill:var(--ch-g)} .dg .cb{fill:var(--ch-b)}
+
+/* Explorables */
+.scene-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:700px){.scene-wrap{grid-template-columns:1fr}}
+canvas.px{width:100%;height:auto;image-rendering:pixelated;border-radius:6px;display:block;cursor:crosshair}
+.zgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.zcell{aspect-ratio:1;display:grid;place-content:center;text-align:center;font-family:var(--f-mono);font-size:10px;line-height:1.15;font-variant-numeric:tabular-nums;min-width:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:5px 10px;cursor:pointer;font-size:.82rem}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+input[type=range]{accent-color:var(--accent);width:min(260px,100%)}
+.chan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chan figure figcaption{text-align:center}
+.bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.bit{display:grid;gap:4px;justify-items:center;min-width:0}
+.bit button{width:100%;max-width:56px;aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-family:var(--f-mono);font-size:1.2rem;cursor:pointer;padding:0}
+.bit button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.bit span{font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+.binout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.swatch{width:80px;height:80px;border-radius:10px;border:1px solid var(--line)}
+.big{font-family:var(--f-body);font-variant-numeric:tabular-nums;font-size:2rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.challenge{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--sunk);border-radius:8px;padding:10px 12px}
+.challenge.solved{background:var(--accent-soft)}
+.qq{display:grid;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.qq:last-child{border-bottom:0}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:6px 10px;cursor:pointer;font-size:.88rem}
+.opt.right{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.opt.wrong{background:var(--amber-soft);border-color:var(--amber)}
+.fb{font-size:.85rem;color:var(--muted)}
+.tl{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:7px 0;border:0;border-bottom:1px solid var(--line);font-size:.88rem;background:none;text-align:left;cursor:pointer;width:100%}
+.tl:last-child{border-bottom:0}
+.tl .mono{color:var(--amber)}
+.tl:hover b{text-decoration:underline}
+dl.gloss{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0;font-size:.86rem}
+dl.gloss dt{font-weight:600}
+dl.gloss dd{margin:0;color:var(--muted)}
+
+/* Konzept */
+.concept{display:grid;gap:20px}
+.concept .panel p,.concept .panel li{max-width:70ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.cycle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:700px){.cycle{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cycle div{background:var(--sunk);border-radius:8px;padding:10px;display:grid;gap:2px}
+.cycle b{font-family:var(--f-display)}
+.cycle span{font-size:.82rem;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:.88rem}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--accent)}
+.bar i.a{background:var(--amber)}
+.bar .mono{text-align:right}
+.std-steps{counter-reset:s;display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.std-steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.std-steps li::before{content:counter(s);font-family:var(--f-mono);font-size:.8rem;background:var(--accent);color:var(--accent-ink);border-radius:50%;width:24px;height:24px;display:grid;place-content:center}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.sw{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;font-size:.86rem}
+.sw i{width:28px;height:28px;border-radius:6px;display:block}
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.syncnote{font-size:.78rem;color:var(--muted)}
+.appfoot{display:grid;gap:8px;justify-items:end;text-align:right;border-top:1px solid var(--line);padding-top:14px}
+.appfoot .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.appfoot label.btn{display:inline-block}
+@media (prefers-reduced-motion:no-preference){.mcard,.week{transition:border-color .2s,box-shadow .2s}}
+
+/* Ergänzungen: Excel-Blätter, Schritte, Fehler, Diagramm-Klassen, Lektionsnavigation */
+.sheetwrap{display:grid;gap:8px}
+.sheetscroll{overflow-x:auto;border-radius:6px}
+table.sheet{border-collapse:collapse;font-family:var(--f-mono);font-size:.8rem;width:auto;min-width:100%}
+table.sheet th{background:var(--sunk);text-align:center;font-size:.7rem;padding:3px 8px;border:1px solid var(--line);letter-spacing:0;text-transform:none;color:var(--muted);font-weight:500}
+table.sheet td{border:1px solid var(--line);padding:4px 8px;background:var(--surface);white-space:nowrap;vertical-align:middle}
+table.sheet td.rn{background:var(--sunk);color:var(--muted);text-align:center;font-size:.7rem;padding:3px 6px}
+table.sheet td.n{text-align:right;font-variant-numeric:tabular-nums}
+table.sheet td.h{font-weight:600;font-family:var(--f-body)}
+table.sheet td.in{background:var(--amber-soft)}
+table.sheet td.out{background:var(--accent-soft);font-weight:600}
+table.sheet td.fx{color:var(--accent);text-align:left}
+.steps{counter-reset:s;display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.steps li::before{content:counter(s);font-family:var(--f-mono);font-size:.8rem;background:var(--accent);color:var(--accent-ink);border-radius:50%;width:24px;height:24px;display:grid;place-content:center;margin-top:1px}
+.steps li b{display:block}
+.steps li>div,.fehler .fr span,.tsec p{min-width:0;overflow-wrap:anywhere}
+.fehler{border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;gap:8px}
+.fehler .eyebrow{color:var(--amber)}
+.fehler .fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px;font-size:.88rem;padding:6px 0;border-top:1px solid var(--line)}
+.fehler .fr span:first-child{font-weight:500}
+@media (max-width:560px){.fehler .fr{grid-template-columns:1fr}}
+.figbody.narrow svg{min-width:0;max-width:400px}
+.dg .cellbg{fill:var(--surface);stroke:var(--line)}
+.dg .hdr{fill:var(--sunk);stroke:var(--line)}
+.dg .act{fill:none;stroke:var(--accent);stroke-width:2.5}
+.dg .lead{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3;fill:none}
+.dg .soft{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2}
+.dg .amb{fill:var(--amber-soft);stroke:var(--amber);stroke-width:1.2}
+.dg .sunkf{fill:var(--sunk);stroke:var(--line)}
+.dg .acc{fill:var(--accent)}
+.dg .dark{fill:#15171a}
+.dg text.b{font-weight:600}
+.dg text.acct{fill:var(--accent);font-weight:600}
+.dg text.ambt{fill:var(--amber);font-weight:600}
+.dg text.ink{fill:var(--accent-ink);font-weight:600}
+.dg text.wh{fill:var(--on-dark)}
+.dg text.small{font-size:11px}
+.lnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lnav .btn{max-width:100%;text-align:left}
+.llist{display:grid;gap:2px}
+.llist button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;text-align:left;background:none;border:0;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:.85rem}
+.llist button[aria-current="true"]{background:var(--accent-soft)}
+.llist .mono{color:var(--muted);font-size:.75rem}
+.wid{display:grid;gap:10px}
+.wid .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.wid label{font-size:.85rem}
+.wid input[type=number],.wid select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;width:120px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.kv div{background:var(--sunk);border-radius:8px;padding:8px 10px;display:grid}
+.kv span{font-size:.72rem;color:var(--muted)}
+.kv b{font-family:var(--f-body);font-variant-numeric:tabular-nums;font-weight:500;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.kv div.hl{background:var(--accent);color:var(--accent-ink)}
+.kv div.hl span{color:var(--accent-ink)}
+.barcmp{display:grid;gap:6px}
+.barcmp .br{display:grid;grid-template-columns:130px minmax(0,1fr) 90px;gap:8px;align-items:center;font-size:.85rem}
+.barcmp i{display:block;height:14px;border-radius:3px;background:var(--accent)}
+.barcmp i.a{background:var(--amber)}
+.barcmp .mono{text-align:right}
+@media (max-width:560px){.barcmp .br{grid-template-columns:90px minmax(0,1fr) 72px}}
+.files{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-family:var(--f-mono);font-size:.82rem}
+.files li{background:var(--sunk);border-radius:5px;padding:4px 8px;display:flex;justify-content:space-between;gap:8px;min-width:0;overflow-wrap:anywhere}
+.verdict{font-size:.88rem;font-weight:600}
+.verdict.ok{color:var(--ok)}
+.verdict.bad{color:var(--amber)}
+.slider3{display:grid;gap:6px}
+.slider3 .sr{display:grid;grid-template-columns:56px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:.85rem}
+.slider3 input{width:100%}
+.slider3 .mono{text-align:right}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.timerbar{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--sunk);position:relative}
+.timerbar span{display:block;height:100%;opacity:.35}
+.timerbar span.on{opacity:1}
+.timerbar .needle{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg)}
+.phase{font-family:var(--f-display);font-size:1.1rem;font-weight:600}
+.rubric td{font-size:.84rem}
+.rubric td:first-child{font-weight:600;white-space:nowrap}
+
+
+/* ===== Optik «Dunkelkammer & Film» ===== */
+:root{ --shadow:0 1px 2px rgba(34,41,31,.05),0 10px 28px -14px rgba(34,41,31,.22); --shadow-lg:0 2px 4px rgba(34,41,31,.06),0 22px 44px -20px rgba(34,41,31,.35); --film:#1E2619; --film-frame:#2C3725 }
+body{background:radial-gradient(1200px 500px at 85% -10%,rgba(90,110,72,.10),transparent 60%),var(--bg)}
+.panel{border-radius:16px;border-color:rgba(209,214,198,.7);box-shadow:var(--shadow)}
+.btn{border-radius:999px;padding:8px 16px;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn.primary{background:linear-gradient(180deg,#647A50,#53663F);border-color:#53663F}
+/* Kopf */
+.head{position:relative;overflow:hidden;border-radius:22px;padding:32px max(22px,3.2vw) 26px;
+  background:radial-gradient(700px 320px at 92% 8%,rgba(216,174,99,.22),transparent 60%),linear-gradient(135deg,#4B5D3B 0%,#5A6E48 55%,#677D53 100%);
+  box-shadow:var(--shadow-lg)}
+.head>*:not(.aperture){position:relative;z-index:1}
+.aperture{position:absolute;right:-90px;top:-110px;width:420px;height:420px;opacity:.13;pointer-events:none;z-index:0}
+@media (prefers-reduced-motion:no-preference){.aperture{animation:iris 90s linear infinite}}
+@keyframes iris{to{transform:rotate(360deg)}}
+.head h1{font-size:clamp(2.3rem,5vw,3.3rem);letter-spacing:-.02em}
+.head h1 .amp{color:#E2BE7A;font-weight:500}
+.now{background:rgba(30,38,25,.32);border:1px solid rgba(238,240,229,.14);border-radius:16px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.btn.onband{background:#EEF0E5;border-color:#EEF0E5;color:#3E4E31}
+/* Filmstreifen */
+.film{grid-column:1/-1;position:relative;display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px;background:var(--film);border-radius:8px;padding:15px 12px;margin-top:6px}
+.film::before,.film::after{content:"";position:absolute;left:12px;right:12px;height:5px;background:repeating-linear-gradient(90deg,rgba(238,240,229,.42) 0 8px,transparent 8px 17px);border-radius:2px}
+.film::before{top:4px}.film::after{bottom:4px}
+.fr{aspect-ratio:4/3;border-radius:3px;background:var(--film-frame);display:grid;place-content:center;font:600 .66rem/1 var(--f-body);color:rgba(238,240,229,.38);font-variant-numeric:tabular-nums;border:0;padding:0;cursor:pointer}
+.fr.done{background:linear-gradient(140deg,#E2BE7A 0%,#B59358 45%,#7E9566 100%);color:#22291F}
+.fr.cur{background:#3B4A30;box-shadow:inset 0 0 0 2px #EEF0E5;color:#EEF0E5}
+.fr.mstart{margin-left:0}
+@media (max-width:760px){.aperture{width:300px;height:300px;right:-110px;top:-90px;opacity:.08}}
+.filmcap{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;font-size:.74rem;color:var(--band-muted);margin-top:-4px}
+@media (max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+.fr{min-width:0}
+.wrap{grid-template-columns:minmax(0,1fr)}
+@media (max-width:640px){.fr{font-size:0}.film{gap:3px;padding:13px 8px}}
+/* Reiter als Segment */
+.tabs{border-bottom:0;background:var(--sunk);border-radius:999px;padding:5px;gap:2px;width:max-content;max-width:100%;overflow-x:auto}
+.tab{border:0;border-radius:999px;padding:8px 16px;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(34,41,31,.12);color:var(--fg)}
+/* Modulkarten */
+.mcard{position:relative;overflow:hidden;border-radius:18px;border-color:rgba(209,214,198,.7);box-shadow:var(--shadow);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.mcard:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.mcard .num{position:absolute;right:12px;bottom:-14px;font:700 5.2rem/1 var(--f-display);color:var(--accent);opacity:.08;letter-spacing:-.04em;pointer-events:none}
+.mcard.current{background:linear-gradient(180deg,#FCFCF9,#F1F4EC)}
+.mcard>*{position:relative}
+.prog{height:7px;border-radius:99px}
+.prog i{border-radius:99px;background:linear-gradient(90deg,#7E9566,#5A6E48)}
+.wcell{border-radius:6px}
+/* Wochen & Lektionen */
+.week{border-radius:16px;box-shadow:var(--shadow);border-color:rgba(209,214,198,.7)}
+.frame{border-radius:6px}
+.lcard{border-radius:12px}
+.tsec .min{display:inline-block;justify-self:start;background:var(--amber-soft);padding:2px 10px;border-radius:999px}
+.explore{border-radius:14px;box-shadow:0 0 0 4px rgba(90,110,72,.08)}
+.merk,.deep,.praxis,.calc,.fehler{border-radius:12px}
+figure .figbody{background:var(--surface);border-radius:12px}
+/* Installationskarte */
+.install{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;border-radius:18px;padding:20px 22px;color:var(--on-dark);
+  background:radial-gradient(500px 200px at 100% 0%,rgba(216,174,99,.25),transparent 60%),linear-gradient(135deg,#2C3725,#3E4D32);box-shadow:var(--shadow-lg)}
+.install h3{color:var(--on-dark);font-size:1.25rem}
+.install p,.install li{color:#CDD5C0;font-size:.92rem}
+.install ol{margin:0;padding-left:18px;display:grid;gap:3px}
+.install .qr{background:#EEF0E5;border-radius:12px;padding:8px;width:128px;height:128px}
+.install .qr img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.install .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.install .btn.ghost{background:transparent;color:var(--on-dark);border-color:rgba(238,240,229,.35)}
+@media (max-width:560px){.install{grid-template-columns:1fr}.install .qr{display:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="head">
+    <svg class="aperture" viewBox="-110 -110 220 220" aria-hidden="true"><circle r="104" fill="none" stroke="#EEF0E5" stroke-width="6"/><line x1="34.0" y1="0.0" x2="52.1" y2="85.3" stroke="#EEF0E5" stroke-width="4" stroke-linecap="round"/><line x1="17.0" y1="29.4" x2="-47.8" y2="87.8" stroke="#EEF0E5" stroke-width="4" stroke-linecap="round"/><line x1="-17.0" y1="29.4" x2="-100.0" y2="2.5" stroke="#EEF0E5" stroke-width="4" stroke-linecap="round"/><line x1="-34.0" y1="0.0" x2="-52.1" y2="-85.3" stroke="#EEF0E5" stroke-width="4" stroke-linecap="round"/><line x1="-17.0" y1="-29.4" x2="47.8" y2="-87.8" stroke="#EEF0E5" stroke-width="4" stroke-linecap="round"/><line x1="17.0" y1="-29.4" x2="100.0" y2="-2.5" stroke="#EEF0E5" stroke-width="4" stroke-linecap="round"/><polygon points="34.0,0.0 17.0,29.4 -17.0,29.4 -34.0,0.0 -17.0,-29.4 17.0,-29.4" fill="none" stroke="#EEF0E5" stroke-width="4" stroke-linejoin="round"/></svg>
+    <div style="display:grid;gap:8px;min-width:0">
+      <span class="eyebrow">Informatik × Fotografie · Lehrgang für Pablo</span>
+      <h1>Bit <span class="amp">&amp;</span> Blende</h1>
+      <p class="sub">In 20 Wochen und 4 Modulen baut Pablo seinen eigenen Photography Calculator in Excel. Er fotografiert, erhebt Daten, rechnet, dokumentiert und präsentiert.</p>
+      <div class="kpis" aria-live="polite">
+        <div><b id="k-pct">0 %</b><span>Pflichtaufgaben</span></div>
+        <div><b id="k-weeks">0/20</b><span>Wochen</span></div>
+        <div><b id="k-parts">0/8</b><span>Bausteine</span></div>
+      </div>
+    </div>
+    <div class="now" id="now"></div>
+    <div class="film" id="film" aria-label="Fortschritt über 20 Wochen"></div>
+    <div class="filmcap"><span>Modul 1 · Das digitale Bild</span><span>Modul 4 · Produkt</span></div>
+  </header>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <main id="view"></main>
+  <footer class="appfoot">
+    <p class="syncnote" id="sync">Fortschritt wird geladen …</p>
+    <div class="row">
+      <button class="btn" id="install" hidden>Als App installieren</button>
+      <button class="btn" id="exp">Fortschritt sichern</button>
+      <label class="btn" for="imp">Sicherung laden</label>
+      <input type="file" id="imp" accept="application/json,.json" hidden>
+    </div>
+    <p class="note" id="ver"></p>
+  </footer>
+</div>
+
+<script>
+/* =============== Kursdaten =============== */
+const LESSONS = {A:"Lektion 1 · Input & Experiment", B:"Lektion 2 · Excel & Projekt", S:"Selbständig"};
+const KIND = {theorie:"Theorie", foto:"Foto", excel:"Excel", word:"Word", ppt:"PowerPoint", praes:"Präsentation", vertiefung:"Vertiefung"};
+
+const MODULES = [
+ {n:1, name:"Das digitale Bild", q:"Woraus besteht ein Foto?", weeks:[1,2,3,4,5],
+  goal:"Image Calculator: aus Breite, Höhe und Farbtiefe die Dateigrösse berechnen.",
+  stage:{t:"«Erklär mir ein Pixel»", d:"3 Min.", txt:"Whiteboard oder 1–2 Folien. Aufbau: Frage → Erklärung → Beispiel mit eigenem Foto.", focus:"Etwas Technisches einfach erklären"}},
+ {n:2, name:"Speichern & Komprimieren", q:"Warum ist ein JPEG so klein?", weeks:[6,7,8,9,10],
+  goal:"Compression Lab und Storage Calculator: Formate vergleichen, Speicherbedarf und Kosten berechnen.",
+  stage:{t:"Beratungsgespräch", d:"5 Min.", txt:"Pablo berät eine «Kundin» mit seinem Storage Calculator, live in Excel.", focus:"Zahlen verständlich machen, auf Rückfragen reagieren"}},
+ {n:3, name:"Licht & Optik", q:"Was macht die Kamera mathematisch?", weeks:[11,12,13,14,15],
+  goal:"Focal Length und Exposure Calculator: Bildwinkel und gleichwertige Belichtungen berechnen.",
+  stage:{t:"Live-Experiment", d:"7 Min.", txt:"Mit Kamera und Excel zeigen, wie Blende und Zeit sich ausgleichen, belegt mit eigenen Fotos.", focus:"Vorführung und Erklärung verbinden"}},
+ {n:4, name:"Produkt & Präsentation", q:"Wie wird daraus ein Werkzeug für andere?", weeks:[16,17,18,19,20],
+  goal:"Dashboard, Word-Dokumentation, Präsentation und Vernissage: das fertige Produkt.",
+  stage:{t:"Produktpräsentation", d:"10–15 Min.", txt:"Vor echtem Publikum mit Live-Demo und Fragerunde, dazu eine kleine Vernissage.", focus:"Frei sprechen, Storytelling, professioneller Auftritt"}}
+];
+
+const W = {
+ 1:{t:"Kamera & Bits", f:"Vom Licht zur Zahl: Sensor, Bit, Byte", tasks:[
+   ["A","theorie","Theorie: Wie der Sensor aus Licht Zahlen macht"],
+   ["A","theorie","Bit und Byte: Zahlen im Binärsystem darstellen (0–255)"],
+   ["A","foto","Kamera kennenlernen: Modi, Auslöser, Fotos übertragen"],
+   ["B","excel","Erste Arbeitsmappe: Zellen, Eingabe, Spaltenbreite, =SUMME()"],
+   ["S","foto","Fotoauftrag: 10 Fotos eines Gegenstands aus verschiedenen Perspektiven"],
+   ["S","excel","Dateigrössen der 10 Fotos in Excel erfassen und summieren"],
+   ["S","vertiefung","Binär ↔ Dezimal mit =DEZINBIN() und =BININDEZ() prüfen"]],
+   j:"Wie wird aus Licht eine Zahl? Erkläre es in 3–4 Sätzen, als würdest du es einem Kollegen erklären."},
+ 2:{t:"Speichergrössen & Ordnung", f:"KB, MB, GB, Zweierpotenzen, Ablagesystem", tasks:[
+   ["A","theorie","Einheiten: 1000 oder 1024? Warum es zwei Rechnungen gibt"],
+   ["A","theorie","Eigenes Ablagesystem planen: Ordnerstruktur und Dateinamen (JJJJ-MM-TT_Motiv)"],
+   ["B","excel","Umrechnungstabelle Byte → KB → MB → GB mit Formeln"],
+   ["S","foto","Alle bisherigen Fotos nach dem neuen System ablegen und umbenennen"],
+   ["S","vertiefung","Zweierpotenzen 2^1 bis 2^40 in Excel mit =POTENZ() erzeugen"]],
+   j:"Wie sieht dein Ablagesystem aus und warum hast du es so gewählt?"},
+ 3:{t:"Pixel & Auflösung", f:"Pixel, Megapixel, Seitenverhältnis", m:"Megapixel = B · H / 1'000'000", tasks:[
+   ["A","theorie","Was ist ein Pixel? Ein Foto auf 800 % vergrössern und Pixel zählen"],
+   ["A","foto","Experiment: gleiches Motiv in den Bildgrössen S, M und L aufnehmen"],
+   ["B","excel","Megapixel berechnen, relative Bezüge, Formel nach unten ausfüllen"],
+   ["S","excel","Seitenverhältnis (3:2, 4:3, 16:9) der eigenen Fotos bestimmen"],
+   ["S","vertiefung","Wie gross darf ein Foto gedruckt werden? Druckgrösse bei 300 dpi berechnen"]],
+   j:"Wann reichen wenige Megapixel, wann braucht man viele?"},
+ 4:{t:"Farbtiefe & Image Calculator", f:"RGB, 8/24/48 Bit, Dateigrösse", m:"Dateigrösse (Byte) = B · H · F / 8", tasks:[
+   ["A","theorie","RGB-Farbmodell und Farbtiefe: Wie viele Farben ergeben 8, 24 und 48 Bit? (2ⁿ)"],
+   ["B","excel","Image Calculator v1: Breite, Höhe, Farbtiefe → Megapixel und Dateigrösse"],
+   ["B","excel","Farbtiefe als Auswahlliste (Datenüberprüfung)"],
+   ["S","excel","Calculator mit drei eigenen Fotos testen: Rechnung vs. echte Dateigrösse"],
+   ["S","vertiefung","Hexcodes: Farben als #RRGGBB lesen und mit =HEXINDEZ() umrechnen"]],
+   j:"Warum ist die echte Datei kleiner als dein berechneter Wert?"},
+ 5:{t:"Checkpoint Modul 1", f:"Image Calculator fertig, Präsentation Stufe 1", check:true, tasks:[
+   ["A","excel","Image Calculator fertigstellen: Eingabezellen markieren, Einheiten, Formatierung"],
+   ["A","praes","Präsentation vorbereiten: «Erklär mir ein Pixel» (3 Min.)"],
+   ["B","praes","Präsentation halten und filmen, danach Feedback-Raster besprechen"],
+   ["S","praes","Eigenes Video anschauen: 1 Stärke und 1 Ziel für die nächste Stufe notieren"]],
+   j:"Was nimmst du aus Modul 1 mit? Was willst du beim nächsten Vortrag besser machen?"},
+ 6:{t:"Bildformate", f:"JPEG, PNG, RAW, TIFF, WebP, HEIC", tasks:[
+   ["A","theorie","Bildformate im Vergleich: wofür welches Format?"],
+   ["A","foto","Ein Motiv in RAW + JPEG aufnehmen, danach in 5 Formate exportieren"],
+   ["B","excel","Tabelle: Format, Dateigrösse, verlustfrei ja/nein, Einsatzzweck"],
+   ["S","foto","Gleiches Bild als PNG und JPEG: Unterschiede bei 400 % suchen und Screenshots ablegen"],
+   ["S","vertiefung","Was steht in den Metadaten (EXIF)? Fünf Angaben auslesen und erklären"]],
+   j:"Welches Format würdest du für Ferienfotos, ein Logo und ein Profi-Shooting wählen?"},
+ 7:{t:"Komprimierung verstehen", f:"verlustfrei vs. verlustbehaftet, Lauflängencodierung", m:"Einsparung = 1 − (komprimiert / unkomprimiert)", tasks:[
+   ["A","theorie","Lauflängencodierung (RLE) von Hand: eine Pixelreihe komprimieren"],
+   ["A","theorie","Warum lassen sich manche Bilder besser komprimieren als andere?"],
+   ["B","excel","Einsparung in Prozent berechnen, absolute Bezüge mit $"],
+   ["S","foto","Zwei Fotos machen: eines mit ruhiger Fläche (Himmel), eines mit vielen Details (Laub)"],
+   ["S","vertiefung","RLE in Excel: gleiche Farben in Folge mit =WENN() zählen"]],
+   j:"Welches deiner beiden Fotos wurde kleiner und warum?"},
+ 8:{t:"Compression Lab", f:"JPEG-Qualitätsstufen, Artefakte, Diagramme", tasks:[
+   ["A","foto","Ein Foto in den Qualitätsstufen 100, 80, 60, 40, 20, 10 speichern"],
+   ["A","theorie","Kompressionsartefakte erkennen: Blöcke, Farbsäume, Detailverlust"],
+   ["B","excel","Compression Lab: Tabelle + Säulendiagramm der Dateigrössen"],
+   ["B","excel","Bedingte Formatierung: Einsparung über 90 % hervorheben"],
+   ["S","foto","Blindtest mit einer anderen Person: Ab welcher Stufe sieht man den Unterschied?"]],
+   j:"Welche JPEG-Qualität ist für dich der beste Kompromiss? Begründe mit deinen Daten."},
+ 9:{t:"Speichermedien & Storage Calculator", f:"SSD, HDD, SD-Karte, Cloud, Backup", m:"Übertragungsdauer = Datenmenge / Geschwindigkeit", tasks:[
+   ["A","theorie","Speichermedien vergleichen: Kapazität, Geschwindigkeit, Preis, Haltbarkeit"],
+   ["A","theorie","Backup-Regel 3-2-1: 3 Kopien, 2 Medien, 1 ausser Haus"],
+   ["B","excel","Storage Calculator: Anzahl Fotos, Dateigrösse, Kapazität → Platz und Preis pro GB"],
+   ["B","excel","=WENN(): «reicht» / «reicht nicht» plus Übertragungsdauer"],
+   ["S","excel","Drei reale Angebote (SSD, SD-Karte, Cloud) recherchieren und eintragen"],
+   ["S","vertiefung","Cloud-Abo vs. Festplatte: Ab welchem Jahr ist was günstiger? (Liniendiagramm)"]],
+   j:"Welche Speicherlösung würdest du einer Hobbyfotografin empfehlen und warum?"},
+ 10:{t:"Checkpoint Modul 2", f:"Bausteine fertig, Präsentation Stufe 2", check:true, tasks:[
+   ["A","excel","Compression Lab und Storage Calculator bereinigen und testen"],
+   ["A","praes","Beratungsgespräch vorbereiten: Fragen der «Kundin» vorwegnehmen"],
+   ["B","praes","Beratungsgespräch führen (5 Min.), live mit dem Storage Calculator"],
+   ["S","praes","Video anschauen: Wie gut hast du auf Rückfragen reagiert?"]],
+   j:"Wie hat sich das Präsentieren seit Stufe 1 verändert?"},
+ 11:{t:"Brennweite & Bildwinkel", f:"Brennweite, Bildwinkel, Trigonometrie", m:"α = 2 · arctan( d / (2 · f) )", tasks:[
+   ["A","foto","Gleiches Motiv vom gleichen Standort mit 3 Brennweiten (oder Zoomstufen)"],
+   ["A","theorie","Bildwinkel als Dreieck: Sensorbreite, Brennweite, Winkel skizzieren"],
+   ["B","excel","Bildwinkel in Excel: =2*ARCTAN(A2/(2*B2))*180/PI()"],
+   ["S","excel","Tabelle für 14–400 mm erstellen und als Liniendiagramm darstellen"],
+   ["S","vertiefung","Herleitung: Warum halbiert man den Winkel? Mit tan im rechtwinkligen Dreieck erklären"]],
+   j:"Wie verändert die Brennweite die Bildwirkung, nicht nur den Ausschnitt?"},
+ 12:{t:"Sensorgrösse & Focal Length", f:"Crop-Faktor, äquivalente Brennweite", m:"Breite = 2 · Distanz · tan(α / 2)", tasks:[
+   ["A","theorie","Sensorformate (Vollformat, APS-C, MFT, Smartphone) und Crop-Faktor"],
+   ["B","excel","Focal Length Calculator: Sensor als Auswahlliste, Wert per =XVERWEIS()"],
+   ["B","excel","Erfasste Breite bei einer bestimmten Distanz berechnen"],
+   ["S","foto","Nachmessen: Breite des Bildausschnitts bei 5 m mit dem Meter prüfen"],
+   ["S","vertiefung","Smartphone-Brennweite «26 mm» als äquivalente Angabe entschlüsseln"]],
+   j:"Stimmte deine Messung mit der Rechnung überein? Woher kommen Abweichungen?"},
+ 13:{t:"Blende & Belichtungszeit", f:"Lichtmenge, Blendenreihe, Bewegung", m:"Blendenreihe: N · √2  ·  Zeitreihe: t · 2", tasks:[
+   ["A","foto","Bewegung: fliessendes Wasser mit 1/1000 s bis 1/4 s fotografieren"],
+   ["A","theorie","Warum ist die Blendenreihe 1.4 – 2 – 2.8 – 4 – 5.6? (Fläche ∝ 1/N²)"],
+   ["B","excel","Blendenreihe mit =WURZEL(2) und Zeitreihe mit =POTENZ(2;n) erzeugen"],
+   ["S","foto","Schärfentiefe: Porträt mit f/2 und f/11 vergleichen"],
+   ["S","vertiefung","Lichtmenge relativ zu f/4 für jede Blende als Faktor berechnen"]],
+   j:"Welches Foto dieser Woche gefällt dir am besten und welche Einstellung steckt dahinter?"},
+ 14:{t:"ISO & Exposure Calculator", f:"Belichtungsdreieck, Lichtwert", m:"t₂ = t₁ · (N₂ / N₁)²", tasks:[
+   ["A","theorie","Belichtungsdreieck: Blende, Zeit und ISO gleichen sich aus"],
+   ["A","foto","Gleiches Motiv, gleiche Helligkeit, drei verschiedene Kombinationen"],
+   ["B","excel","Exposure Calculator: neue Blende → nötige Belichtungszeit"],
+   ["B","excel","ISO ergänzen: Abweichung in Lichtwertstufen anzeigen"],
+   ["S","vertiefung","Lichtwertstufen mit =LOG(x;2) berechnen"]],
+   j:"Welche Kombination würdest du bei Sport, Landschaft und Nacht wählen?"},
+ 15:{t:"Checkpoint Modul 3", f:"Bausteine fertig, Präsentation Stufe 3", check:true, tasks:[
+   ["A","excel","Focal Length und Exposure Calculator bereinigen und testen"],
+   ["A","praes","Live-Experiment planen: was wird gezeigt, in welcher Reihenfolge?"],
+   ["B","praes","Live-Experiment präsentieren (7 Min.) mit Kamera und Excel"],
+   ["S","praes","Video anschauen und Feedback-Raster mit Stufe 2 vergleichen"]],
+   j:"Was war am Live-Experiment schwieriger als bei den Stufen davor?"},
+ 16:{t:"Dashboard", f:"Navigation, Design, Schutz, Usability-Test", tasks:[
+   ["A","excel","Dashboard-Blatt mit Hyperlinks zu allen Bausteinen"],
+   ["A","excel","Einheitliches Design: Farben, Schrift, Eingabezellen markiert"],
+   ["B","excel","Blattschutz: nur Eingabezellen sind bearbeitbar"],
+   ["S","excel","Usability-Test: eine andere Person nutzt den Calculator ohne Hilfe, Probleme notieren"],
+   ["S","vertiefung","Fehlermeldungen abfangen mit =WENNFEHLER()"]],
+   j:"Was hat die Testperson nicht verstanden und was hast du daraufhin geändert?"},
+ 17:{t:"Word-Dokumentation", f:"Formatvorlagen, Inhaltsverzeichnis, PDF", tasks:[
+   ["A","word","Aufbau festlegen: Bedienung, mathematische Grundlagen, Experimente, Reflexion"],
+   ["A","word","Formatvorlagen und automatisches Inhaltsverzeichnis"],
+   ["B","word","Lernjournal-Einträge in die Dokumentation einarbeiten"],
+   ["B","word","Fotos mit Beschriftungen, Formeln mit dem Formel-Editor"],
+   ["S","word","Korrekturlesen lassen und PDF exportieren"]],
+   j:"Welcher Teil der Dokumentation war am schwierigsten zu schreiben?"},
+ 18:{t:"Präsentation vorbereiten", f:"Storyline, Foliendesign, Probevortrag", tasks:[
+   ["A","ppt","Storyline: Problem → Lösung → Live-Demo → Erkenntnisse"],
+   ["A","ppt","Folien mit eigenen Fotos gestalten (Drittelregel, Kontrast, wenig Text)"],
+   ["B","ppt","Excel-Diagramm verknüpft in PowerPoint einfügen"],
+   ["S","praes","Probevortrag filmen und mit dem Feedback-Raster selbst bewerten"]],
+   j:"Was ist die eine Botschaft, die das Publikum mitnehmen soll?"},
+ 19:{t:"Vernissage & Homepage", f:"Fotoauswahl, Bildkarten, QR-Code", tasks:[
+   ["A","foto","6–8 beste Fotos auswählen und begründen"],
+   ["B","excel","Bildkarten: Kameradaten und Rechnung zu jedem Foto (z. B. 200 mm → 10,3°)"],
+   ["S","foto","Homepage-Seite mit Projektbeschreibung, Fotos und QR-Code"],
+   ["S","vertiefung","Fotos fürs Web optimieren: Grösse und Qualität mit dem eigenen Compression Lab wählen"]],
+   j:"Warum hast du genau diese Fotos ausgewählt?"},
+ 20:{t:"Abschluss", f:"Produktpräsentation & Vernissage", check:true, tasks:[
+   ["A","praes","Generalprobe mit Technik-Check"],
+   ["B","praes","Produktpräsentation vor Publikum (10–15 Min.) mit Live-Demo und Fragerunde"],
+   ["B","foto","Vernissage: Fotos mit Bildkarten ausstellen"],
+   ["S","word","Schlussreflexion in die Dokumentation aufnehmen"]],
+   j:"Was kannst du heute, was du vor 20 Wochen nicht konntest?"}
+};
+
+const PARTS = [
+ {id:"image", t:"Image Calculator", w:4}, {id:"compression", t:"Compression Lab", w:8},
+ {id:"storage", t:"Storage Calculator", w:9}, {id:"focal", t:"Focal Length", w:12},
+ {id:"exposure", t:"Exposure Calculator", w:14}, {id:"dashboard", t:"Dashboard", w:16},
+ {id:"doku", t:"Dokumentation", w:17}, {id:"praes", t:"Präsentation", w:20}
+];
+const CRITERIA = ["Aufbau","Verständlichkeit","Visualisierung","Auftreten"];
+
+/* =============== Zustand & Speicherung =============== */
+const state = {done:{}, unlocked:{}, journal:{}, ratings:{}};
+let db = null, canEdit = false, mode = "local";
+const LKEY = "bit-und-blende-v2";
+const tid = (w,i) => `w${w}-${i}`;
+const pflicht = w => W[w].tasks.map((t,i)=>[t,i]).filter(([t])=>t[1]!=="vertiefung").map(([,i])=>tid(w,i));
+const weekDone = w => pflicht(w).every(id=>state.done[id]);
+const moduleOf = w => MODULES.find(m=>m.weeks.includes(w));
+function moduleUnlocked(m){ return m.n===1 || !!state.unlocked["m"+m.n] || MODULES[m.n-2].weeks.every(weekDone); }
+function currentWeek(){ for(let w=1; w<=20; w++){ if(!weekDone(w)) return w; } return 20; }
+
+const queues = {}, lastJson = {}, pending = {};
+/* Zustand nie direkt verändern: Objekte aus der Datenbank sind schreibgeschützt. Immer eine Kopie anlegen. */
+function setIn(key, sub, val){
+  const next={...state[key]};
+  if(val===undefined) delete next[sub]; else next[sub]=val;
+  state[key]=next;
+}
+function persist(key){
+  if(mode==="local"){ try{ localStorage.setItem(LKEY, JSON.stringify(state)); }catch(e){} return; }
+  const paths = {done:"lehrgang/fortschritt", journal:"lehrgang/journal", ratings:"bewertung/module"};
+  const path = paths[key];
+  const data = JSON.parse(JSON.stringify(key==="done" ? {done:state.done, unlocked:state.unlocked} : key==="journal" ? {entries:state.journal} : {ratings:state.ratings}));
+  const json = JSON.stringify(data);
+  if(lastJson[path]===json) return;
+  lastJson[path]=json;
+  pending[path]=(pending[path]||0)+1;
+  queues[path] = (queues[path]||Promise.resolve()).then(()=>db.doc(path).set(data)).then(()=>setSync("Gespeichert")).catch(e=>{
+    setSync(e && (e.code==="not_granted"||e.code==="permission_denied") ? "Keine Schreibrechte: Änderungen werden nicht gespeichert" : "Speichern fehlgeschlagen, bitte erneut versuchen");
+    lastJson[path]=null;
+  }).finally(()=>{ pending[path]--; });
+}
+function setSync(t){ document.getElementById("sync").textContent = t; }
+
+/* =============== Hilfsfunktionen =============== */
+const $ = (s,el=document)=>el.querySelector(s);
+function h(tag, attrs={}, ...kids){
+  const el=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs)){
+    if(v==null||v===false) continue;
+    if(k==="class") el.className=v; else if(k.startsWith("on")) el.addEventListener(k.slice(2),v);
+    else if(k==="text") el.textContent=v; else if(k==="html") el.innerHTML=v; else el.setAttribute(k, v===true?"":v);
+  }
+  for(const k of kids.flat()){ if(k==null) continue; el.append(k.nodeType?k:document.createTextNode(k)); }
+  return el;
+}
+const pad = n => String(n).padStart(2,"0");
+const fmt = n => n.toLocaleString("de-CH");
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* =============== Kopf & Reiter =============== */
+function renderHead(){
+  const total = Object.keys(W).reduce((a,w)=>a+pflicht(+w).length,0);
+  const done = Object.keys(W).reduce((a,w)=>a+pflicht(+w).filter(id=>state.done[id]).length,0);
+  $("#k-pct").textContent = Math.round(done/total*100)+" %";
+  $("#k-weeks").textContent = Object.keys(W).filter(w=>weekDone(+w)).length+"/20";
+  $("#k-parts").textContent = PARTS.filter(p=>weekDone(p.w)).length+"/8";
+  const cw=currentWeek(), wk=W[cw], m=moduleOf(cw);
+  const nextIdx = wk.tasks.findIndex((t,i)=>t[1]!=="vertiefung" && !state.done[tid(cw,i)]);
+  const next = nextIdx>=0 ? wk.tasks[nextIdx] : null;
+  const box=$("#now"); box.innerHTML="";
+  box.append(h("span",{class:"eyebrow",text:`Jetzt dran · Modul ${m.n} · Woche ${pad(cw)}`}),
+    h("span",{class:"wk",text:wk.t}),
+    h("span",{class:"ntask",text: next ? `Nächste Aufgabe (${LESSONS[next[0]]}): ${next[2]}` : "Alle Pflichtaufgaben erledigt."}));
+  const row=h("div",{class:"row"});
+  const th = next && THEORY[`w${cw}-${next[0]}`];
+  if(th) row.append(h("button",{class:"btn onband",onclick:()=>go(th)},"Theorie öffnen"));
+  row.append(h("button",{class:"btn "+(th?"ghost":"onband"),onclick:()=>{openWeeks.add(cw); go("modul-"+m.n);}},"Zur Woche"));
+  box.append(row);
+  const film=$("#film"); film.innerHTML="";
+  for(let w=1; w<=20; w++){
+    const d=weekDone(w), c=w===cw&&!d;
+    film.append(h("button",{class:"fr"+(d?" done":"")+(c?" cur":"")+((w-1)%5===0&&w>1?" mstart":""),title:`Woche ${pad(w)} · ${W[w].t}`,"aria-label":`Woche ${pad(w)}: ${W[w].t}${d?", erledigt":c?", aktuell":""}`,onclick:()=>{openWeeks.add(w); go("modul-"+moduleOf(w).n);}},pad(w)));
+  }
+}
+let route = "start";
+function renderTabs(){
+  const nav=$("#tabs"); nav.innerHTML="";
+  const items=[["start","Übersicht"],...MODULES.map(m=>["modul-"+m.n,"Modul "+m.n]),["konzept","Konzept & Standards"]];
+  items.forEach(([id,label])=>{
+    const sel = route===id || (route.startsWith("theorie-w1") && id==="modul-1");
+    nav.append(h("button",{class:"tab",role:"tab","aria-selected":String(sel),onclick:()=>go(id)},label));
+  });
+}
+
+/* =============== Übersicht =============== */
+function renderStart(){
+  const c=h("div",{style:"display:grid;gap:16px"});
+  const cw=currentWeek();
+  const ic=installCard(); if(ic) c.append(ic);
+  const grid=h("div",{class:"mgrid"});
+  MODULES.forEach(m=>{
+    const unl=moduleUnlocked(m), isCur=moduleOf(cw)===m;
+    const pf=m.weeks.flatMap(pflicht), n=pf.filter(id=>state.done[id]).length;
+    const allDone=m.weeks.every(weekDone);
+    grid.append(h("button",{class:"mcard"+(isCur&&!allDone?" current":"")+(!unl?" locked":""),onclick:()=>go("modul-"+m.n)},
+      h("div",{class:"top"}, h("span",{class:"eyebrow",text:`Modul ${m.n} · W${pad(m.weeks[0])}–${pad(m.weeks[4])}`}),
+        h("span",{class:"pill"+(allDone?" ok":isCur?" on":""),text: allDone?"fertig": !unl?"gesperrt": isCur?"aktiv":"offen"})),
+      h("h3",{text:m.name}), h("span",{class:"q",text:m.q}),
+      h("div",{class:"wcells"},...m.weeks.map(w=>h("span",{class:"wcell"+(weekDone(w)?" done":w===cw?" cur":""),text:pad(w)}))),
+      h("div",{class:"prog","aria-label":`${n} von ${pf.length} Pflichtaufgaben`},h("i",{style:`width:${n/pf.length*100}%`})),
+      h("div",{class:"parts"},...PARTS.filter(p=>m.weeks.includes(p.w)).map(p=>h("span",{class:weekDone(p.w)?"ok":"",text:p.t}))),
+      h("span",{class:"note",text:"Präsentation: "+m.stage.t+" · "+m.stage.d}),
+      h("span",{class:"num","aria-hidden":"true",text:pad(m.n)})));
+  });
+  c.append(grid);
+  c.append(h("div",{class:"panel"},
+    h("span",{class:"eyebrow",text:"Photography Calculator · Endprodukt"}),
+    h("div",{class:"calcrow"},...PARTS.map(p=>h("span",{class:"chip"+(weekDone(p.w)?" ok":""),text:p.t}))),
+    h("p",{class:"note",text:"Jedes Modul liefert einen Teil. Ein Baustein ist fertig, wenn seine Woche abgeschlossen ist."})));
+  return c;
+}
+
+/* =============== Moduldetail =============== */
+const openWeeks = new Set();
+function renderModule(m){
+  const unl = moduleUnlocked(m), cur=currentWeek();
+  const main = h("div",{class:"module"});
+  const left = h("div",{style:"display:grid;gap:14px;min-width:0"});
+  left.append(h("div",{class:"mhead"},
+    h("span",{class:"eyebrow",text:`Modul ${m.n} · Wochen ${pad(m.weeks[0])}–${pad(m.weeks[4])}`}),
+    h("h2",{text:m.name}), h("p",{class:"q",text:m.q}), h("p",{text:m.goal})));
+  if(!unl){
+    const bar=h("div",{class:"lockbar"}, h("span",{text:`Gesperrt: Modul ${m.n} öffnet sich, sobald alle Pflichtaufgaben von Modul ${m.n-1} erledigt sind. Die Inhalte kannst du schon ansehen.`}));
+    if(canEdit) bar.append(h("button",{class:"btn primary",onclick:()=>{setIn("unlocked","m"+m.n,true); persist("done"); render();}},"Für Pablo freischalten"));
+    left.append(bar);
+  }
+  const weeks=h("div",{class:"weeks"});
+  m.weeks.forEach(w=>{
+    const wk=W[w], d=weekDone(w), isCur=w===cur&&!d&&unl;
+    const pf=pflicht(w), n=pf.filter(id=>state.done[id]).length;
+    const det=h("details",{class:"week"+(d?" done":"")+(isCur?" current":""), open:isCur||openWeeks.has(w)});
+    det.addEventListener("toggle",()=>{ det.open?openWeeks.add(w):openWeeks.delete(w); });
+    det.append(h("summary",{},
+      h("span",{class:"frame",text:"W"+pad(w)}),
+      h("span",{style:"display:grid;min-width:0"}, h("span",{class:"wt",text:wk.t}), h("span",{class:"wf",text:wk.f})),
+      h("span",{class:"cnt",text:`${n}/${pf.length}`})));
+    const body=h("div",{class:"wbody"});
+    if(wk.m) body.append(h("div",{class:"formula",text:wk.m}));
+    const lg=h("div",{class:"lgrid"});
+    ["A","B","S"].forEach(L=>{
+      const items=wk.tasks.map((t,i)=>[t,i]).filter(([t])=>t[0]===L);
+      const card=h("div",{class:"lcard"}, h("h4",{text:LESSONS[L]}));
+      const th=THEORY[`w${w}-${L}`];
+      if(th) card.append(h("button",{class:"btn primary",onclick:()=>go(th)},"Theorie öffnen →"));
+      items.forEach(([t,i])=>{
+        const id=tid(w,i), cb="cb-"+id;
+        card.append(h("div",{class:"task"+(state.done[id]?" done":"")},
+          h("input",{type:"checkbox",id:cb,checked:!!state.done[id],disabled:!unl,onchange:e=>{
+            setIn("done",id,e.target.checked?true:undefined);
+            persist("done"); render();
+          }}),
+          h("label",{for:cb}, h("span",{class:"tag "+t[1],text:KIND[t[1]]}), h("span",{class:"txt",text:t[2]}))));
+      });
+      lg.append(card);
+    });
+    body.append(lg);
+    const ta=h("textarea",{id:"j-"+w,placeholder:"3–4 Sätze …",disabled:!unl});
+    ta.value=state.journal["w"+w]||"";
+    let timer;
+    ta.addEventListener("input",()=>{ clearTimeout(timer); timer=setTimeout(()=>{ setIn("journal","w"+w,ta.value); persist("journal"); },900); });
+    ta.addEventListener("blur",()=>{ clearTimeout(timer); if((state.journal["w"+w]||"")!==ta.value){ setIn("journal","w"+w,ta.value); persist("journal"); } });
+    body.append(h("div",{class:"journal"}, h("label",{for:"j-"+w,text:"Lernjournal · "+wk.j}), ta));
+    det.append(body); weeks.append(det);
+  });
+  left.append(weeks);
+
+  const side=h("aside",{class:"side"});
+  const r=state.ratings["m"+m.n]||{};
+  const raster=h("div",{class:"raster"});
+  CRITERIA.forEach(c=>{
+    const dots=h("div",{class:"dots",role:"group","aria-label":c});
+    [1,2,3,4].forEach(v=>dots.append(h("button",{class:"dot"+(r[c]===v?" on":""),disabled:!(canEdit||mode==="local"),"aria-pressed":String(r[c]===v),"aria-label":`${c}: ${v} von 4`,onclick:()=>{
+      const nr={...r}; if(r[c]===v) delete nr[c]; else nr[c]=v; setIn("ratings","m"+m.n,nr); persist("ratings"); render();
+    }},String(v))));
+    raster.append(h("div",{class:"crit"}, h("span",{text:c}), dots));
+  });
+  side.append(h("div",{class:"panel"},
+    h("span",{class:"eyebrow",text:`Präsentation · Stufe ${m.n}`}),
+    h("div",{class:"stage",style:"display:grid;gap:4px"}, h("h3",{text:m.stage.t}), h("span",{class:"dur",text:m.stage.d+" · Woche "+pad(m.weeks[4])}), h("p",{text:m.stage.txt})),
+    h("p",{class:"note",text:"Neuer Schwerpunkt: "+m.stage.focus}),
+    h("span",{class:"eyebrow",text:"Feedback-Raster (1–4)"}), raster,
+    h("p",{class:"note",text: mode==="local"?"Deine Selbsteinschätzung nach der Präsentation. Die Lehrperson bespricht sie mit dir.": canEdit?"Du bewertest als Lehrperson. Pablo sieht die Bewertung.":"Die Lehrperson füllt das Raster nach der Präsentation aus."})));
+  side.append(h("div",{class:"panel"},
+    h("span",{class:"eyebrow",text:"So ist eine Woche aufgebaut"}),
+    h("ul",{class:"list"},
+      h("li",{},"Lektion 1 und 2 finden begleitet statt."),
+      h("li",{},"«Selbständig» erledigt Pablo zwischen den Lektionen."),
+      h("li",{},"Vertiefungen sind freiwillig und zählen nicht für die Freischaltung."))));
+  main.append(left, side);
+  return main;
+}
+
+/* =============== Lektionen: Werkzeuge =============== */
+function rich(t){
+  const out=[]; String(t).split(/\*\*(.+?)\*\*/).forEach((s,i)=>{ if(s) out.push(i%2? h("strong",{text:s}) : document.createTextNode(s)); });
+  return out;
+}
+const SV={
+  svg:(w,hh,label,inner)=>`<svg viewBox="0 0 ${w} ${hh}" class="dg" role="img" aria-label="${label}">${inner}</svg>`,
+  t:(x,y,s,c="",a="start")=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${s}</text>`,
+  r:(x,y,w,hh,c,rx=0,st="")=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="${rx}" class="${c}"${st?` style="${st}"`:""}/>`,
+  l:(x1,y1,x2,y2,c)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${c}"/>`,
+  arr:(x1,y1,x2,y2)=>{ const a=Math.atan2(y2-y1,x2-x1), s=7; const p1=[x2-s*Math.cos(a-0.45),y2-s*Math.sin(a-0.45)], p2=[x2-s*Math.cos(a+0.45),y2-s*Math.sin(a+0.45)];
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="arrow"/><polygon class="arrowhead" points="${x2},${y2} ${p1[0].toFixed(1)},${p1[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}"/>`; }
+};
+
+/* ---------- Szene (gezeichnetes Foto) ---------- */
+const SW=240, SH=150;
+let SCENE=null;
+function buildScene(){
+  const c=document.createElement("canvas"); c.width=SW; c.height=SH;
+  const x=c.getContext("2d");
+  const sky=x.createLinearGradient(0,0,0,105);
+  sky.addColorStop(0,"#5A86BE"); sky.addColorStop(.62,"#B9B6B0"); sky.addColorStop(1,"#F1C489");
+  x.fillStyle=sky; x.fillRect(0,0,SW,SH);
+  const glow=x.createRadialGradient(168,72,4,168,72,46);
+  glow.addColorStop(0,"rgba(255,232,170,.95)"); glow.addColorStop(1,"rgba(255,232,170,0)");
+  x.fillStyle=glow; x.beginPath(); x.arc(168,72,46,0,Math.PI*2); x.fill();
+  x.fillStyle="#FCE6A6"; x.beginPath(); x.arc(168,72,12,0,Math.PI*2); x.fill();
+  const poly=(pts,col)=>{x.fillStyle=col; x.beginPath(); pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b)); x.closePath(); x.fill();};
+  poly([[0,100],[38,72],[78,90],[122,58],[164,94],[204,74],[240,96],[240,150],[0,150]],"#7D8999");
+  poly([[0,122],[48,96],[96,113],[150,92],[208,119],[240,108],[240,150],[0,150]],"#5A6E48");
+  poly([[0,141],[80,129],[160,139],[240,127],[240,150],[0,150]],"#3A482E");
+  const img=x.getImageData(0,0,SW,SH), d=img.data;
+  let s=20261127; const rnd=()=>((s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff);
+  for(let i=0;i<d.length;i+=4){ const n=(rnd()-.5)*12; for(let k=0;k<3;k++) d[i+k]=Math.max(0,Math.min(255,Math.round(d[i+k]+n))); }
+  return img;
+}
+const scene=()=> (SCENE ||= buildScene());
+const lum=(r,g,b)=>Math.round(0.299*r+0.587*g+0.114*b);
+
+/* ---------- Diagramme ---------- */
+const FIG={};
+FIG.camera=()=>`<svg viewBox="0 0 680 236" class="dg" role="img" aria-label="Querschnitt einer Kamera: Licht vom Motiv geht durch Objektiv, Blende und Verschluss auf den Sensor, wo das Bild auf dem Kopf steht">
+<polygon class="tree" points="55,58 30,128 80,128"/><rect class="trunk" x="50" y="128" width="10" height="22"/>
+<text x="55" y="172" text-anchor="middle">Motiv</text>
+<polyline class="light" points="55,62 230,82 520,158"/><polyline class="light" points="55,148 230,132 520,64"/><polyline class="light" points="55,105 230,107 520,111" opacity=".45"/>
+<ellipse class="glass" cx="230" cy="107" rx="11" ry="58"/>
+<rect class="dev" x="296" y="40" width="8" height="52"/><rect class="dev" x="296" y="128" width="8" height="52"/>
+<rect class="dash" x="416" y="42" width="8" height="134"/>
+<rect class="sensor" x="520" y="50" width="10" height="120"/>
+<polygon class="tree" points="590,152 566,84 614,84"/><rect class="trunk" x="585" y="62" width="10" height="22"/>
+<text x="590" y="182" text-anchor="middle" class="sm">Bild auf dem Sensor:</text><text x="590" y="197" text-anchor="middle" class="sm">steht auf dem Kopf</text>
+<text x="230" y="20" text-anchor="middle">① Objektiv</text><text x="230" y="34" text-anchor="middle" class="sm">bündelt das Licht</text>
+<text x="300" y="204" text-anchor="middle">② Blende</text><text x="300" y="218" text-anchor="middle" class="sm">regelt, wie viel</text>
+<text x="420" y="20" text-anchor="middle">③ Verschluss</text><text x="420" y="34" text-anchor="middle" class="sm">regelt, wie lange</text>
+<text x="500" y="204" text-anchor="middle">④ Sensor</text><text x="500" y="218" text-anchor="middle" class="sm">misst das Licht</text></svg>`;
+
+FIG.buckets=()=>{
+  const lv=[.05,.35,.65,.95], ph=[1,4,7,11];
+  let s=7; const rnd=()=>((s=(s*9301+49297)%233280)/233280);
+  let o="";
+  lv.forEach((p,i)=>{
+    const x=30+i*155, v=Math.round(p*255);
+    for(let k=0;k<ph[i];k++) o+=`<circle class="f-light" cx="${(x+14+rnd()*82).toFixed(1)}" cy="${(12+rnd()*44).toFixed(1)}" r="3.5"/>`;
+    o+=`<rect class="charge" x="${x+2}" y="${(170-100*p).toFixed(1)}" width="106" height="${(100*p).toFixed(1)}"/>`;
+    o+=`<path class="wall" d="M${x},68 V170 H${x+110} V68"/>`;
+    o+=SV.r(x+16,186,24,24,"",4,`fill:rgb(${v},${v},${v});stroke:var(--line)`)+SV.t(x+48,203,`= ${v}`,"mono");
+  });
+  o+=SV.t(85,236,"wenig Licht → kleine Zahl","sm","middle")+SV.t(545,236,"viel Licht → grosse Zahl","sm","middle");
+  return SV.svg(640,250,"Vier Fotodioden als Eimer: je mehr Licht hineinfällt, desto voller der Eimer und desto höher die Zahl",o);
+};
+
+FIG.bayer=()=>{
+  const cs=32; let o="";
+  for(let r=0;r<4;r++) for(let c=0;c<6;c++){
+    const k = r%2===0 ? (c%2===0?"R":"G") : (c%2===0?"G":"B");
+    o+=SV.r(20+c*cs,20+r*cs,cs-2,cs-2,{R:"cr",G:"cg",B:"cb"}[k],3)+`<text class="inv" x="${20+c*cs+15}" y="${20+r*cs+20}" text-anchor="middle">${k}</text>`;
+  }
+  o+=SV.arr(240,84,404,84)+SV.t(322,70,"Demosaicing","","middle")+SV.t(322,108,"fehlende Farben aus den","sm","middle")+SV.t(322,122,"Nachbarn berechnen","sm","middle");
+  const top=[90,134,190], bot=[240,196,137];
+  for(let r=0;r<4;r++) for(let c=0;c<6;c++){ const t=(r*6+c)/23; const col=top.map((a,i)=>Math.round(a+(bot[i]-a)*t)); o+=SV.r(420+c*cs,20+r*cs,cs-2,cs-2,"",3,`fill:rgb(${col.join(",")})`); }
+  o+=SV.t(114,170,"Sensor: jede Fotodiode sieht","sm","middle")+SV.t(114,184,"nur eine Farbe (50 % Grün)","sm","middle");
+  o+=SV.t(514,170,"Bild: jedes Pixel hat","sm","middle")+SV.t(514,184,"Rot, Grün und Blau","sm","middle");
+  return SV.svg(640,210,"Bayer-Filter: Jede Fotodiode sieht nur Rot, Grün oder Blau. Das Demosaicing berechnet daraus für jedes Pixel alle drei Farben.",o);
+};
+
+FIG.adc=()=>{
+  const x0=70,y0=210,x1=600,y1=30,L=8,sx=(x1-x0)/L,sy=(y0-y1)/(L-1); let o="";
+  for(let k=0;k<L;k++){ const y=y0-k*sy; o+=SV.l(x0,y,x1,y,"grid")+SV.t(x0-12,y+4,k,"mono","end"); }
+  o+=SV.l(x0,y0,x1,y1,"dash");
+  let p=`M${x0},${y0}`; for(let k=0;k<L;k++){ p+=` V${y0-k*sy} H${x0+(k+1)*sx}`; }
+  o+=`<path class="step" d="${p}"/><path class="axis" d="M${x0},${y1-12} V${y0} H${x1+14}"/>`;
+  o+=SV.t(x1+14,y0+28,"Lichtmenge / Spannung →","","end")+SV.t(x0-12,y1-20,"Zahl","","end");
+  o+=SV.t(360,196,"Treppe: 3 Bit = 8 Stufen (0–7)")+SV.t(360,214,"gestrichelt: die echte, stufenlose Lichtmenge","sm");
+  return SV.svg(640,262,"A/D-Wandler: Die stufenlose Spannung wird in 8 Stufen (3 Bit) eingeteilt",o);
+};
+
+FIG.excelUI=()=>{
+  const ox=40, cw=100, rh=26, gy=98; let o="";
+  o+=SV.t(ox,30,"Namenfeld","sm");
+  o+=SV.r(ox,40,60,24,"cellbg",3)+SV.t(ox+30,57,"B7","mono","middle");
+  o+=SV.t(ox+70,57,"fx","sm")+SV.r(ox+90,40,216,24,"cellbg",3)+SV.t(ox+98,57,"=SUMME(B2:B6)","mono");
+  o+=SV.r(ox,76,36,22,"hdr"); ["A","B","C"].forEach((c,i)=>{ o+=SV.r(ox+36+i*cw,76,cw,22,"hdr")+SV.t(ox+36+i*cw+cw/2,91,c,"mono","middle"); });
+  const data=[["Foto","Grösse (MB)"],["DSC_0001.JPG","4.2"],["DSC_0002.JPG","3.8"],["DSC_0003.JPG","5.1"],["DSC_0004.JPG","4.6"],["DSC_0005.JPG","3.9"],["Total","21.6"]];
+  data.forEach((row,r)=>{
+    const y=gy+r*rh;
+    o+=SV.r(ox,y,36,rh,"hdr")+SV.t(ox+18,y+17,r+1,"mono","middle");
+    for(let c=0;c<3;c++){ o+=SV.r(ox+36+c*cw,y,cw,rh,"cellbg"); }
+    o+=SV.t(ox+42,y+17,row[0],r===0||r===6?"b small":"small mono");
+    o+=SV.t(ox+36+2*cw-6,y+17,row[1],r===0?"b small":"small mono","end");
+  });
+  o+=SV.r(ox+36+cw,gy+6*rh,cw,rh,"act");
+  o+=SV.r(ox+36,gy+7*rh+10,80,22,"cellbg",3)+SV.t(ox+76,gy+7*rh+25,"Tabelle1","small","middle");
+  o+=`<text x="22" y="${gy+90}" class="sm" text-anchor="middle" transform="rotate(-90 22 ${gy+90})">Zeilenköpfe 1, 2, 3 …</text>`;
+  const lx=ox+36+3*cw+20;
+  o+=SV.l(ox+306,52,lx,52,"lead")+SV.t(lx+6,48,"Bearbeitungsleiste","b")+SV.t(lx+6,63,"zeigt den Inhalt der aktiven Zelle","sm");
+  o+=SV.l(ox+336,87,lx,87,"lead")+SV.t(lx+6,91,"Spaltenköpfe A, B, C …","b");
+  o+=SV.l(ox+36+2*cw,gy+6*rh+13,lx,gy+6*rh+13,"lead")+SV.t(lx+6,gy+6*rh+9,"Aktive Zelle B7","b")+SV.t(lx+6,gy+6*rh+24,"Spalte B, Zeile 7","sm");
+  o+=SV.l(ox+116,gy+7*rh+21,lx,gy+7*rh+21,"lead")+SV.t(lx+6,gy+7*rh+25,"Blattregister","b");
+  return SV.svg(700,310,"Die Excel-Oberfläche mit Namenfeld, Bearbeitungsleiste, Spalten- und Zeilenköpfen, aktiver Zelle B7 und Blattregister",o);
+};
+
+FIG.unitStairs=()=>{
+  const names=[["Byte","1 Zeichen"],["KB","Kilobyte"],["MB","Megabyte"],["GB","Gigabyte"],["TB","Terabyte"]]; let o="";
+  names.forEach(([n,s],i)=>{
+    const x=20+i*122, hh=40+i*34, y=210-hh;
+    o+=SV.r(x,y,110,hh,i<2?"sunkf":"soft",4)+SV.t(x+55,y+22,n,"b","middle")+SV.t(x+55,y+38,s,"sm","middle");
+    if(i>0){ o+=SV.t(x+55,y-22,"× 1000","acct","middle")+SV.t(x+55,y-8,"(Windows: × 1024)","sm","middle"); }
+  });
+  return SV.svg(640,222,"Einheitentreppe: Byte, Kilobyte, Megabyte, Gigabyte, Terabyte. Jede Stufe ist tausendmal grösser, Windows rechnet mit 1024.",o);
+};
+
+FIG.folders=()=>{
+  const lines=[
+    [0,"Fotos/",1,"Hauptordner"],[1,"2026/",1,"Ebene 1: Jahr"],[2,"2026-11-14_Herbstwald/",1,"Ebene 2: Datum + Ereignis"],
+    [3,"2026-11-14_Herbstwald_001.jpg",0,"Datei: Datum_Motiv_Nummer"],[3,"2026-11-14_Herbstwald_002.jpg",0,""],
+    [2,"2026-11-21_Lehrgang-W01/",1,""],[1,"2027/",1,""],[0,"Lehrgang/",1,"Hauptordner"],[1,"Modul-1/",1,"Excel-Dateien, Doku"]];
+  let o="";
+  lines.forEach(([d,n,isF,note],i)=>{
+    const y=26+i*23, x=20+d*26;
+    if(d>0) o+=`<path class="grid" d="M${x-16},${y-18} V${y-4} H${x-4}"/>`;
+    o+= isF ? SV.r(x,y-12,14,10,"acc",2) : SV.r(x+2,y-13,10,13,"sunkf",1);
+    o+=SV.t(x+20,y-2,n,isF?"mono b small":"mono small");
+    if(note) o+=SV.l(380,y-6,396,y-6,"lead")+SV.t(402,y-2,note,"sm");
+  });
+  return SV.svg(640,236,"Beispiel einer Ordnerstruktur: Fotos nach Jahr und Ereignis, Dateinamen nach Datum, Motiv und Nummer",o);
+};
+
+FIG.aspect=()=>{
+  const items=[[1,1,"1:1","Instagram, quadratisch"],[4,3,"4:3","Smartphone"],[3,2,"3:2","Systemkamera, DSLR"],[16,9,"16:9","Video, Bildschirm"]];
+  let o="", x=20; const H=120;
+  items.forEach(([a,b,l,u])=>{ const w=Math.round(H*a/b); o+=SV.r(x,30,w,H,"soft",3)+SV.t(x+w/2,96,l,"b","middle")+SV.t(x+w/2,172,u,"sm","middle")+SV.t(x+w/2,188,`${w} × ${H}`,"sm mono","middle"); x+=w+24; });
+  return SV.svg(x,200,"Vier Seitenverhältnisse bei gleicher Höhe: 1:1, 4:3, 3:2 und 16:9",o);
+};
+
+FIG.relref=()=>{
+  const ox=20, cw=[90,90,190], rh=30; let o="";
+  const xs=[ox,ox+cw[0],ox+cw[0]+cw[1]];
+  ["A · Breite","B · Höhe","C · Megapixel"].forEach((t,i)=>{ o+=SV.r(xs[i],20,cw[i],24,"hdr")+SV.t(xs[i]+8,37,t,"small"); });
+  [[6000,4000],[4496,3000],[2992,2000]].forEach(([w,hh],r)=>{
+    const y=44+r*rh, n=r+2;
+    o+=SV.r(xs[0],y,cw[0],rh,"cellbg")+SV.t(xs[0]+cw[0]-8,y+20,w,"mono small","end");
+    o+=SV.r(xs[1],y,cw[1],rh,"cellbg")+SV.t(xs[1]+cw[1]-8,y+20,hh,"mono small","end");
+    o+=SV.r(xs[2],y,cw[2],rh,r===0?"soft":"cellbg")+`<text x="${xs[2]+8}" y="${y+20}" class="mono small">=A<tspan class="acct">${n}</tspan>*B<tspan class="acct">${n}</tspan>/1000000</text>`;
+  });
+  o+=`<path class="arrow" d="M${xs[2]+cw[2]+12},${59} C${xs[2]+cw[2]+40},${70} ${xs[2]+cw[2]+40},${110} ${xs[2]+cw[2]+14},${119}"/>`;
+  o+=`<polygon class="arrowhead" points="${xs[2]+cw[2]+14},119 ${xs[2]+cw[2]+24},113 ${xs[2]+cw[2]+23},123"/>`;
+  const lx=xs[2]+cw[2]+50;
+  o+=SV.t(lx,64,"Formel einmal schreiben,","b")+SV.t(lx,82,"dann nach unten ziehen.")+SV.t(lx,110,"Excel passt die Zeilen-","sm")+SV.t(lx,126,"nummer an: 2 → 3 → 4","sm");
+  return SV.svg(640,150,"Relative Bezüge: Die Formel in C2 wird nach unten kopiert und die Zeilennummer passt sich an",o);
+};
+
+FIG.subpixel=()=>{
+  const px=[[255,255,255,"Weiss"],[255,190,0,"Orange"],[90,110,72,"Hopper-Grün"]]; let o="";
+  px.forEach(([r,g,b,n],i)=>{
+    const x=30+i*205;
+    o+=SV.r(x,20,126,126,"dark",6);
+    [[r,"cr"],[g,"cg"],[b,"cb"]].forEach(([v,c],k)=>{ o+=`<rect x="${x+9+k*38}" y="30" width="32" height="106" rx="3" class="${c}" opacity="${(0.08+0.92*v/255).toFixed(2)}"/>`; });
+    o+=SV.arr(x+63,152,x+63,172)+SV.r(x+43,176,40,40,"",6,`fill:rgb(${r},${g},${b});stroke:var(--line)`);
+    o+=SV.t(x+92,196,n,"b")+SV.t(x+92,212,`${r} · ${g} · ${b}`,"sm mono");
+  });
+  return SV.svg(640,228,"Drei Bildschirm-Pixel unter der Lupe: Jedes besteht aus einem roten, grünen und blauen Lämpchen. Je heller die Lämpchen, desto heller die Mischfarbe.",o);
+};
+
+FIG.additive=()=>`<svg viewBox="0 0 320 260" class="dg" role="img" aria-label="Additive Farbmischung: Rot, Grün und Blau überlagern sich zu Gelb, Cyan, Magenta und in der Mitte zu Weiss">
+<rect x="0" y="0" width="320" height="260" rx="10" class="dark"/>
+<g style="isolation:isolate"><circle cx="160" cy="98" r="64" fill="#FF0000" style="mix-blend-mode:screen"/><circle cx="122" cy="160" r="64" fill="#00FF00" style="mix-blend-mode:screen"/><circle cx="198" cy="160" r="64" fill="#0000FF" style="mix-blend-mode:screen"/></g>
+<text x="160" y="40" text-anchor="middle" class="wh small">Rot</text><text x="40" y="232" class="wh small">Grün</text><text x="280" y="232" class="wh small" text-anchor="end">Blau</text>
+<text x="118" y="112" text-anchor="middle" class="small" style="fill:#22291F">Gelb</text><text x="202" y="112" text-anchor="middle" class="wh small">Magenta</text><text x="160" y="196" text-anchor="middle" class="small" style="fill:#22291F">Cyan</text><text x="160" y="146" text-anchor="middle" class="small" style="fill:#22291F;font-weight:600">Weiss</text></svg>`;
+
+FIG.calcLayout=()=>{
+  const cols=[["Eingabe","amb",["Breite (px)","Höhe (px)","Farbtiefe ▾"]],["Berechnung","sunkf",["Pixel = B × H","Bit = Pixel × F","Byte = Bit ÷ 8"]],["Ergebnis","soft",["Megapixel","Dateigrösse MB","Fotos pro Karte"]]];
+  let o="";
+  cols.forEach(([t,c,items],i)=>{
+    const x=20+i*212;
+    o+=SV.r(x,20,180,170,c,8)+SV.t(x+14,44,t,"b");
+    items.forEach((it,k)=>{ o+=SV.r(x+14,58+k*40,152,30,"cellbg",4)+SV.t(x+24,78+k*40,it,"small"); });
+    if(i<2) o+=SV.arr(x+184,105,x+208,105);
+  });
+  o+=SV.t(110,212,"vom Benutzer ausgefüllt","sm","middle")+SV.t(322,212,"Formeln, nicht anfassen","sm","middle")+SV.t(534,212,"hervorgehoben","sm","middle");
+  return SV.svg(640,224,"Aufbau eines Rechners: Eingabe, Berechnung, Ergebnis",o);
+};
+
+FIG.presentPlan=()=>{
+  const segs=[[0,30,"Frage","amb"],[30,120,"Erklärung","soft"],[120,165,"Beispiel","acc"],[165,180,"Schluss","sunkf"]];
+  const x0=20, W=600, k=W/180; let o="";
+  segs.forEach(([a,b,n,c],i)=>{ const x=x0+a*k, w=(b-a)*k; o+=SV.r(x,50,w,40,c,3); o+=SV.t(x+w/2, i%2? 112:38, n, "b", "middle"); });
+  [0,30,60,90,120,150,180].forEach(s=>{ const x=x0+s*k; o+=SV.l(x,92,x,100,"axis")+SV.t(x,124+(s===165?0:0),`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`,"sm mono","middle"); });
+  o+=SV.t(x0,148,"0:30 Einstieg mit einer Frage · 1:30 Erklärung · 0:45 Beispiel mit eigenem Foto · 0:15 Kernsatz","sm");
+  return SV.svg(640,160,"Zeitplan einer 3-Minuten-Präsentation: Frage, Erklärung, Beispiel, Schluss",o);
+};
+
+FIG.conceptMap=()=>{
+  const nodes=[["Licht","W01"],["Sensor + A/D-Wandler","W01"],["Bit & Byte","W01–02"],["Speichereinheiten","W02"],["Pixel & Auflösung","W03"],["RGB & Farbtiefe","W04"],["Dateigrösse B·H·F/8","W04"],["Image Calculator","W04–05"]];
+  const w=136,hh=54,gx=20; let o="";
+  nodes.forEach(([n,wk],i)=>{
+    const row=i<4?0:1, col=i%4, x=gx+col*(w+22), y=row?130:24;
+    const cls = i===0?"amb": i===7?"acc":"soft";
+    o+=SV.r(x,y,w,hh,cls,8)+SV.t(x+w/2,y+24,n.replace("&","&amp;"),i===7?"ink small":"b small","middle")+SV.t(x+w/2,y+41,wk,i===7?"ink small":"sm mono","middle");
+    if(col<3) o+=SV.arr(x+w+2,y+hh/2,x+w+20,y+hh/2);
+  });
+  const xr=gx+3*(w+22)+w/2;
+  o+=`<path class="arrow" d="M${xr},${24+hh+2} V104 H${gx+w/2} V126"/><polygon class="arrowhead" points="${gx+w/2},128 ${gx+w/2-5},120 ${gx+w/2+5},120"/>`;
+  return SV.svg(640,200,"Modul 1 im Überblick: Licht, Sensor, Bit und Byte, Speichereinheiten, Pixel, RGB, Dateigrösse, Image Calculator",o);
+};
+
+/* ---------- Excel-Blatt ---------- */
+function sheetEl(sh){
+  let showF=false;
+  const wrap=h("div",{class:"sheetwrap"}), scroll=h("div",{class:"sheetscroll"});
+  const tog=h("button",{class:"btn","aria-pressed":"false",onclick:()=>{showF=!showF; tog.setAttribute("aria-pressed",String(showF)); tog.textContent=showF?"Werte anzeigen":"Formeln anzeigen"; draw();}},"Formeln anzeigen");
+  function draw(){
+    scroll.innerHTML="";
+    const t=h("table",{class:"sheet"});
+    t.append(h("tr",{},h("th",{}),...sh.cols.map(c=>h("th",{text:c}))));
+    sh.rows.forEach((row,r)=>{
+      const tr=h("tr",{},h("td",{class:"rn",text:String(r+1)}));
+      sh.cols.forEach((c,ci)=>{
+        let cell=row[ci]; if(cell==null) cell=""; if(typeof cell!=="object") cell={v:String(cell)};
+        const isNum=/^[-\d'.,% ]+$/.test(cell.v||"") && (cell.v||"").trim()!=="";
+        const cls=[cell.c||"", isNum?"n":"", (showF&&cell.f)?"fx":""].join(" ");
+        tr.append(h("td",{class:cls,text: showF&&cell.f ? cell.f : cell.v}));
+      });
+      t.append(tr);
+    });
+    scroll.append(t);
+  }
+  draw();
+  wrap.append(h("div",{class:"ctrl"}, h("span",{class:"eyebrow",text:sh.title||"Excel-Blatt"}), tog), scroll);
+  if(sh.note) wrap.append(h("p",{class:"note",text:sh.note}));
+  return wrap;
+}
+
+/* ---------- Widgets ---------- */
+let timerHandle=null;
+const WID={};
+WID.zoom=(st)=>{
+  st.zx??=152; st.zy??=60; st.zmode??="rgb";
+  const S=scene();
+  const view=h("canvas",{class:"px",width:SW,height:SH,tabindex:"0","aria-label":"Foto. Klicke auf eine Stelle, um die Pixel und ihre Zahlen zu sehen. Pfeiltasten verschieben den Ausschnitt."});
+  const zgrid=h("div",{class:"zgrid","aria-live":"polite"}), zinfo=h("p",{class:"note"}), segB={};
+  const seg=h("div",{class:"seg",role:"group","aria-label":"Anzeige"},...[["rgb","RGB-Werte"],["gray","Grauwerte"]].map(([k,l])=>segB[k]=h("button",{"aria-pressed":String(st.zmode===k),onclick:()=>{st.zmode=k; Object.entries(segB).forEach(([kk,b])=>b.setAttribute("aria-pressed",String(kk===k))); draw();}},l)));
+  function draw(){
+    const x=view.getContext("2d"); x.putImageData(S,0,0);
+    x.lineWidth=1; x.strokeStyle="#000"; x.strokeRect(st.zx-1.5,st.zy-1.5,11,11); x.strokeStyle="#fff"; x.strokeRect(st.zx-.5,st.zy-.5,9,9);
+    zgrid.innerHTML=""; const d=S.data;
+    for(let j=0;j<8;j++) for(let i=0;i<8;i++){
+      const p=((st.zy+j)*SW+(st.zx+i))*4, r=d[p], g=d[p+1], b=d[p+2], L=lum(r,g,b), cell=h("div",{class:"zcell"});
+      if(st.zmode==="gray"){ cell.style.background=`rgb(${L},${L},${L})`; cell.textContent=L; } else { cell.style.background=`rgb(${r},${g},${b})`; cell.append(h("span",{text:r}),h("span",{text:g}),h("span",{text:b})); }
+      cell.style.color = L>140?"#22291F":"#EEF0E5"; zgrid.append(cell);
+    }
+    zinfo.textContent=`Ausschnitt ab x = ${st.zx}, y = ${st.zy} · 8 × 8 = 64 Pixel · ${st.zmode==="rgb"?"192 Zahlen (je Rot, Grün, Blau)":"64 Zahlen (Helligkeit)"} · ganzes Foto: ${SW} × ${SH} = ${fmt(SW*SH)} Pixel`;
+  }
+  const setZ=(x,y)=>{ st.zx=Math.max(0,Math.min(SW-8,Math.round(x-4))); st.zy=Math.max(0,Math.min(SH-8,Math.round(y-4))); draw(); };
+  view.addEventListener("click",e=>{ const r=view.getBoundingClientRect(); setZ((e.clientX-r.left)/r.width*SW,(e.clientY-r.top)/r.height*SH); });
+  view.addEventListener("keydown",e=>{ const m={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[e.key]; if(m){ e.preventDefault(); setZ(st.zx+4+m[0],st.zy+4+m[1]); } });
+  draw();
+  return [h("div",{class:"scene-wrap"}, view, h("div",{style:"display:grid;gap:8px;min-width:0"}, zgrid, seg)), zinfo];
+};
+WID.byte=(st)=>{
+  const PL=[128,64,32,16,8,4,2,1], TG=[5,42,100,178,255];
+  st.bits??=[1,0,1,1,0,0,1,0]; st.target??=0;
+  const row=h("div",{class:"bits"}), dec=h("span",{class:"big"}), bin=h("span",{class:"mono"}), sum=h("span",{class:"fb"}), sw=h("div",{class:"swatch","aria-hidden":"true"});
+  const chal=h("div",{class:"challenge"}), ct=h("span",{});
+  chal.append(ct,h("button",{class:"btn",onclick:()=>{st.target=(st.target+1)%TG.length; upd();}},"Nächste Zahl"));
+  st.bits.forEach((b,i)=>{ row.append(h("div",{class:"bit"},h("button",{"aria-label":`Stelle ${PL[i]}`,onclick:()=>{st.bits[i]^=1; upd();}}),h("span",{text:PL[i]}))); });
+  function upd(){
+    const v=st.bits.reduce((a,b,i)=>a+b*PL[i],0);
+    [...row.querySelectorAll("button")].forEach((b,i)=>{ b.textContent=st.bits[i]; b.classList.toggle("on",!!st.bits[i]); b.setAttribute("aria-pressed",String(!!st.bits[i])); });
+    dec.textContent=v; bin.textContent=st.bits.slice(0,4).join("")+" "+st.bits.slice(4).join("");
+    const on=PL.filter((p,i)=>st.bits[i]); sum.textContent= on.length? on.join(" + ")+" = "+v : "Alle Schalter aus = 0";
+    sw.style.background=`rgb(${v},${v},${v})`;
+    const t=TG[st.target]; ct.textContent= v===t ? `Geschafft: ${t} ist richtig eingestellt.` : `Aufgabe: Stelle die Zahl ${t} ein.`; chal.classList.toggle("solved",v===t);
+  }
+  upd();
+  return [row, h("div",{class:"binout"}, sw, h("div",{style:"display:grid;gap:2px;min-width:0"}, dec, bin, sum)), chal];
+};
+WID.depth=(st)=>{
+  st.depth??=3; const S=scene();
+  const can=h("canvas",{class:"px",width:SW,height:SH,style:"max-width:560px;cursor:default","aria-label":"Foto mit reduzierter Farbtiefe"});
+  const strip=h("canvas",{class:"px",width:256,height:18,style:"max-width:560px;cursor:default","aria-label":"Graustufenverlauf mit reduzierter Farbtiefe"});
+  const lab=h("p",{class:"mono",style:"font-size:.9rem"});
+  const sl=h("input",{type:"range",min:"1",max:"8",step:"1",value:String(st.depth),id:"depth-sl","aria-label":"Bit pro Farbe"});
+  function draw(){
+    const L=2**st.depth, q=v=>Math.round(Math.round(v/255*(L-1))*255/(L-1));
+    const img=new ImageData(SW,SH), d=img.data, s=S.data;
+    for(let i=0;i<s.length;i+=4){ d[i]=q(s[i]); d[i+1]=q(s[i+1]); d[i+2]=q(s[i+2]); d[i+3]=255; }
+    can.getContext("2d").putImageData(img,0,0);
+    const g=new ImageData(256,18), gd=g.data; for(let y=0;y<18;y++) for(let x=0;x<256;x++){ const p=(y*256+x)*4; gd[p]=gd[p+1]=gd[p+2]=q(x); gd[p+3]=255; }
+    strip.getContext("2d").putImageData(g,0,0);
+    lab.textContent=`${st.depth} Bit pro Farbe → ${fmt(L)} Stufen pro Farbe → ${fmt(L**3)} mögliche Farben`;
+  }
+  sl.addEventListener("input",()=>{ st.depth=+sl.value; draw(); }); draw();
+  return [h("div",{class:"ctrl"},h("label",{for:"depth-sl",text:"Bit pro Farbe"}),sl), lab, can, strip];
+};
+WID.channels=()=>{
+  const S=scene(), wrap=h("div",{class:"chan"});
+  [["Rot",0],["Grün",1],["Blau",2]].forEach(([n,k])=>{
+    const cv=h("canvas",{class:"px",width:SW,height:SH,style:"cursor:default","aria-label":`${n}-Kanal als Graustufenbild`});
+    const img=new ImageData(SW,SH), d=img.data, s=S.data; for(let i=0;i<s.length;i+=4){ d[i]=d[i+1]=d[i+2]=s[i+k]; d[i+3]=255; }
+    cv.getContext("2d").putImageData(img,0,0); wrap.append(h("figure",{},cv,h("figcaption",{text:`${n}-Kanal`})));
+  });
+  return [wrap];
+};
+WID.units=(st)=>{
+  st.cap??=3;
+  const caps=[["32 GB",32e9],["64 GB",64e9],["256 GB",256e9],["1 TB",1e12],["2 TB",2e12]];
+  const out=h("div",{class:"barcmp"}), msg=h("p",{class:"fb"}), btns={};
+  const seg=h("div",{class:"seg",role:"group","aria-label":"Kapazität"},...caps.map(([l],i)=>btns[i]=h("button",{"aria-pressed":String(st.cap===i),onclick:()=>{st.cap=i; Object.entries(btns).forEach(([k,b])=>b.setAttribute("aria-pressed",String(+k===i))); draw();}},l)));
+  function draw(){
+    const [l,b]=caps[st.cap], dec=b/1e9, win=b/1024**3;
+    out.innerHTML="";
+    out.append(
+      h("div",{class:"br"},h("span",{text:"Verpackung"}),h("span",{},h("i",{style:"width:100%"})),h("span",{class:"mono",text:fmt(Math.round(dec))+" GB"})),
+      h("div",{class:"br"},h("span",{text:"Windows zeigt"}),h("span",{},h("i",{class:"a",style:`width:${win/dec*100}%`})),h("span",{class:"mono",text:win.toLocaleString("de-CH",{maximumFractionDigits:1})+" GB"})));
+    msg.textContent=`Beides sind genau ${fmt(b)} Byte. Windows teilt durch 1024³ statt durch 1000³ und schreibt trotzdem «GB». Der Unterschied: ${((1-win/dec)*100).toLocaleString("de-CH",{maximumFractionDigits:1})} %.`;
+  }
+  draw();
+  return [seg,out,msg];
+};
+WID.sortnames=(st)=>{
+  st.conv??="tm"; st.pad??=false;
+  const files=[["2025-07-30","Sommer"],["2025-12-03","Schnee"],["2026-01-15","Eis"],["2026-03-02","Fruehling"],["2026-11-14","Herbstwald"],["2026-11-21","Lehrgang"]];
+  const name=(d,m)=>{ const [y,mo,da]=d.split("-"); return st.conv==="iso"?`${d}_${m}.jpg`: st.conv==="tm"?`${da}.${mo}.${y}_${m}.jpg`:`${m}.jpg`; };
+  const list=h("ol",{class:"files"}), verdict=h("p",{class:"verdict"}), list2=h("ol",{class:"files"}), verdict2=h("p",{class:"verdict"}), b={}, b2={};
+  const seg=h("div",{class:"seg",role:"group","aria-label":"Namensschema"},...[["frei","Nur Motiv"],["tm","TT.MM.JJJJ"],["iso","JJJJ-MM-TT"]].map(([k,l])=>b[k]=h("button",{"aria-pressed":String(st.conv===k),onclick:()=>{st.conv=k; Object.entries(b).forEach(([kk,x])=>x.setAttribute("aria-pressed",String(kk===k))); draw();}},l)));
+  const seg2=h("div",{class:"seg",role:"group","aria-label":"Nummern"},...[[false,"1, 2, 10"],[true,"001, 002, 010"]].map(([k,l])=>b2[k]=h("button",{"aria-pressed":String(st.pad===k),onclick:()=>{st.pad=k; Object.entries(b2).forEach(([kk,x])=>x.setAttribute("aria-pressed",String(String(k)===kk))); draw();}},l)));
+  function draw(){
+    const items=files.map(([d,m])=>({d,n:name(d,m)})).sort((a,b)=>a.n<b.n?-1:a.n>b.n?1:0);
+    list.innerHTML=""; items.forEach(it=>list.append(h("li",{},h("span",{text:it.n}),h("span",{class:"note",text:it.d.split("-").reverse().join(".")}))));
+    const ok=items.every((it,i)=>i===0||items[i-1].d<=it.d);
+    verdict.textContent= ok ? "✓ Alphabetisch sortiert ist die Reihenfolge auch zeitlich richtig." : "✗ Alphabetisch sortiert stimmt die zeitliche Reihenfolge nicht.";
+    verdict.className="verdict "+(ok?"ok":"bad");
+    const nums=[1,2,3,9,10,11].map(n=>`Herbstwald_${st.pad?String(n).padStart(3,"0"):n}.jpg`).sort((a,b)=>a<b?-1:a>b?1:0);
+    list2.innerHTML=""; nums.forEach(n=>list2.append(h("li",{},h("span",{text:n}))));
+    const ok2=st.pad; verdict2.textContent= ok2?"✓ Mit führenden Nullen kommt 010 nach 009.":"✗ Ohne führende Nullen kommt 10 vor 2, weil der Computer Zeichen für Zeichen vergleicht.";
+    verdict2.className="verdict "+(ok2?"ok":"bad");
+  }
+  draw();
+  return [h("div",{class:"ctrl"},h("span",{class:"note",text:"Datumsformat im Dateinamen"}),seg), list, verdict, h("div",{class:"ctrl"},h("span",{class:"note",text:"Nummerierung"}),seg2), list2, verdict2];
+};
+WID.resolution=(st)=>{
+  st.res??=24; const S=scene();
+  const can=h("canvas",{class:"px",style:"max-width:560px;cursor:default","aria-label":"Foto in reduzierter Auflösung"});
+  const sl=h("input",{type:"range",min:"4",max:"240",step:"1",value:String(st.res),id:"res-sl","aria-label":"Breite in Pixel"});
+  const lab=h("p",{class:"mono",style:"font-size:.9rem"});
+  function draw(){
+    const w=st.res, hh=Math.max(1,Math.round(w*SH/SW)); can.width=w; can.height=hh;
+    const img=new ImageData(w,hh), d=img.data, s=S.data;
+    for(let y=0;y<hh;y++) for(let x=0;x<w;x++){
+      const x0=Math.floor(x*SW/w), x1=Math.max(x0+1,Math.floor((x+1)*SW/w)), y0=Math.floor(y*SH/hh), y1=Math.max(y0+1,Math.floor((y+1)*SH/hh));
+      let r=0,g=0,b=0,n=0; for(let yy=y0;yy<y1;yy++) for(let xx=x0;xx<x1;xx++){ const p=(yy*SW+xx)*4; r+=s[p]; g+=s[p+1]; b+=s[p+2]; n++; }
+      const p=(y*w+x)*4; d[p]=r/n; d[p+1]=g/n; d[p+2]=b/n; d[p+3]=255;
+    }
+    can.getContext("2d").putImageData(img,0,0);
+    lab.textContent=`${w} × ${hh} = ${fmt(w*hh)} Pixel`;
+  }
+  sl.addEventListener("input",()=>{ st.res=+sl.value; draw(); }); draw();
+  return [h("div",{class:"ctrl"},h("label",{for:"res-sl",text:"Breite in Pixel"}),sl), lab, can];
+};
+WID.rgb=(st)=>{
+  st.rgb??=[90,110,72];
+  const sw=h("div",{class:"swatch",style:"width:100%;height:90px","aria-hidden":"true"}), info=h("div",{class:"kv"}), names=["Rot","Grün","Blau"], cl=["--ch-r","--ch-g","--ch-b"];
+  const sliders=names.map((n,i)=>{ const id="rgb-"+i, inp=h("input",{type:"range",min:"0",max:"255",value:String(st.rgb[i]),id,style:`accent-color:var(${cl[i]})`}), val=h("span",{class:"mono"}); inp.addEventListener("input",()=>{ st.rgb[i]=+inp.value; draw(); }); return {inp,val,row:h("div",{class:"sr"},h("label",{for:id,text:n}),inp,val)}; });
+  const pres=[["Schwarz",[0,0,0]],["Weiss",[255,255,255]],["Gelb",[255,255,0]],["Himmel",[90,134,190]],["Hopper",[90,110,72]]];
+  const pr=h("div",{class:"presets"},...pres.map(([n,v])=>h("button",{class:"btn",onclick:()=>{st.rgb=[...v]; sliders.forEach((s,i)=>s.inp.value=v[i]); draw();}},n)));
+  function draw(){
+    const [r,g,b]=st.rgb; sw.style.background=`rgb(${r},${g},${b})`;
+    sliders.forEach((s,i)=>s.val.textContent=st.rgb[i]);
+    const hex="#"+st.rgb.map(v=>v.toString(16).padStart(2,"0").toUpperCase()).join("");
+    info.innerHTML="";
+    info.append(h("div",{},h("span",{text:"Dezimal"}),h("b",{text:`${r}, ${g}, ${b}`})), h("div",{},h("span",{text:"Hexcode"}),h("b",{text:hex})),
+      h("div",{style:"grid-column:1/-1"},h("span",{text:"Binär: 3 Byte = 24 Bit"}),h("b",{style:"font-size:.9rem;overflow-wrap:anywhere",text:st.rgb.map(v=>v.toString(2).padStart(8,"0")).join(" ")})));
+  }
+  draw();
+  return [h("div",{class:"slider3"},...sliders.map(s=>s.row)), sw, info, pr];
+};
+WID.imgcalc=(st)=>{
+  st.ic??={w:6000,hh:4000,f:24};
+  const iw=h("input",{type:"number",id:"ic-w",min:"1",value:String(st.ic.w)}), ih=h("input",{type:"number",id:"ic-h",min:"1",value:String(st.ic.hh)});
+  const sf=h("select",{id:"ic-f"},...[[8,"8 Bit · Graustufen"],[24,"24 Bit · RGB"],[48,"48 Bit · RGB, 16 Bit pro Kanal"]].map(([v,l])=>{ const o=h("option",{value:String(v),text:l}); if(v===st.ic.f) o.selected=true; return o; }));
+  const out=h("div",{class:"kv"});
+  function draw(){
+    const w=Math.max(0,+iw.value||0), hh=Math.max(0,+ih.value||0), f=+sf.value; st.ic={w,hh,f};
+    const px=w*hh, by=px*f/8, mb=by/1e6;
+    out.innerHTML="";
+    [["Pixel",fmt(px)],["Megapixel",(px/1e6).toLocaleString("de-CH",{maximumFractionDigits:1})],["Byte",fmt(by)],["Megabyte",mb.toLocaleString("de-CH",{maximumFractionDigits:1})+" MB",true],["Fotos auf 64-GB-Karte",mb>0?fmt(Math.floor(64000/mb)):"–"]]
+      .forEach(([k,v,hl])=>out.append(h("div",{class:hl?"hl":""},h("span",{text:k}),h("b",{text:v}))));
+  }
+  [iw,ih,sf].forEach(e=>e.addEventListener("input",draw)); draw();
+  return [h("div",{class:"row"},h("label",{for:"ic-w",text:"Breite (px)"}),iw,h("label",{for:"ic-h",text:"Höhe (px)"}),ih,h("label",{for:"ic-f",text:"Farbtiefe"}),sf), out];
+};
+WID.timer=(st)=>{
+  const segs=[[0,30,"Frage","var(--amber)"],[30,120,"Erklärung","var(--accent-soft)"],[120,165,"Beispiel","var(--accent)"],[165,180,"Schluss","var(--muted)"]];
+  st.t??=0; st.run=false;
+  const bar=h("div",{class:"timerbar","aria-hidden":"true"}), needle=h("i",{class:"needle"}), clock=h("span",{class:"big"}), phase=h("span",{class:"phase"}), msg=h("p",{class:"fb"});
+  const spans=segs.map(([a,b,n,c])=>{ const s=h("span",{style:`width:${(b-a)/180*100}%;background:${c}`}); bar.append(s); return s; }); bar.append(needle);
+  const startB=h("button",{class:"btn primary",onclick:()=>{ st.run=!st.run; startB.textContent=st.run?"Pause":"Start"; if(st.run){ const t0=Date.now()-st.t*1000; clearInterval(timerHandle); timerHandle=setInterval(()=>{ st.t=(Date.now()-t0)/1000; draw(); },250);} else clearInterval(timerHandle); }},"Start");
+  const reset=h("button",{class:"btn",onclick:()=>{ st.run=false; clearInterval(timerHandle); st.t=0; startB.textContent="Start"; draw(); }},"Zurücksetzen");
+  function draw(){
+    const t=st.t, s=Math.floor(t); clock.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+    needle.style.left=`calc(${Math.min(t,180)/180*100}% - 1px)`;
+    const i=segs.findIndex(([a,b])=>t>=a&&t<b); spans.forEach((sp,k)=>sp.classList.toggle("on",k===i));
+    phase.textContent= t>=180 ? "Zeit abgelaufen" : segs[i][2];
+    msg.textContent= t>=180 ? "Die 3 Minuten sind vorbei. Kürze die Erklärung, nicht das Beispiel." : `Noch ${Math.ceil(segs[i][1]-t)} s in diesem Teil.`;
+  }
+  draw();
+  return [h("div",{class:"ctrl"},h("div",{style:"display:grid"},clock,phase),h("div",{class:"row"},startB,reset)), bar, msg];
+};
+
+/* ---------- Blöcke ---------- */
+function block(b,ctx){
+  const [type,...a]=b;
+  switch(type){
+    case "p": return h("p",{},...rich(a[0]));
+    case "h3": return h("h3",{text:a[0]});
+    case "merk": return h("div",{class:"merk"},h("span",{class:"eyebrow",text:a[1]||"Merksatz"}),h("p",{},...rich(a[0])));
+    case "deep": return h("div",{class:"deep"},h("span",{class:"eyebrow",text:"Genauer hingeschaut · Vertiefung"}),h("h3",{text:a[0]}),...a[1].map(p=>h("p",{},...rich(p))));
+    case "praxis": return h("div",{class:"praxis"},h("span",{class:"eyebrow",text:a[0]}),...a[1].map(x=>Array.isArray(x)?block(x,ctx):h("p",{},...rich(x))));
+    case "formula": return h("div",{class:"formula",text:a[0]});
+    case "calc": return h("div",{class:"calc"},...(a[1]?[h("span",{class:"eyebrow",text:a[1]})]:[]),...a[0].map(([l,v])=>h("div",{class:"row"},h("span",{text:l}),h("span",{class:"mono",text:v}))));
+    case "table": return h("div",{class:"tbl"},h("table",{},h("thead",{},h("tr",{},...a[0].map(x=>h("th",{text:x})))),h("tbody",{},...a[1].map(r=>h("tr",{},...r.map((x,i)=>h("td",i===0?{}:{},...(i===0?[h("b",{text:String(x)})]:rich(x)))))))));
+    case "list": return h("ul",{class:"list"},...a[0].map(x=>h("li",{},...rich(x))));
+    case "steps": return h("ol",{class:"steps"},...a[0].map(([t,d])=>h("li",{},h("div",{},h("b",{text:t}),...rich(d)))));
+    case "fehler": return h("div",{class:"fehler"},h("span",{class:"eyebrow",text:"Typische Fehler"}),h("div",{class:"fr",style:"border-top:0;padding-top:0"},h("span",{class:"note",text:"Problem"}),h("span",{class:"note",text:"Lösung"})),...a[0].map(([p,l])=>h("div",{class:"fr"},h("span",{},...rich(p)),h("span",{},...rich(l)))));
+    case "flow": return h("div",{class:"flow"},...a[0].map(([c,t,s])=>h("div",{class:"st "+c},h("b",{text:t}),h("span",{text:s}))));
+    case "fig": { ctx.fig++; return h("figure",{},h("div",{class:"figbody"+(a[3]?" narrow":""),html:FIG[a[0]]()}),h("figcaption",{},h("b",{text:`Abb. ${ctx.fig} · ${a[1]}. `}),a[2])); }
+    case "explore": { const st=(ctx.st[a[1]] ||= {}); return h("div",{class:"explore"},h("span",{class:"eyebrow",text:"Ausprobieren · "+a[0]}),...(a[2]?[h("p",{class:"note",text:a[2]})]:[]),h("div",{class:"wid"},...WID[a[1]](st))); }
+    case "widget": { const st=(ctx.st[a[0]] ||= {}); return h("div",{class:"wid"},...WID[a[0]](st)); }
+    case "figw": { ctx.fig++; const st=(ctx.st[a[0]] ||= {}); return h("figure",{},h("div",{class:"wid"},...WID[a[0]](st)),h("figcaption",{},h("b",{text:`Abb. ${ctx.fig} · ${a[1]}. `}),a[2])); }
+    case "sheet": return sheetEl(a[0]);
+    case "rubric": return h("div",{class:"tbl"},h("table",{class:"rubric"},h("thead",{},h("tr",{},...["Kriterium","1","2","3","4"].map(x=>h("th",{text:x})))),h("tbody",{},...a[0].map(r=>h("tr",{},...r.map(x=>h("td",{text:x})))))));
+  }
+  return h("p",{text:""});
+}
+
+/* ---------- Lektionsseite ---------- */
+const lessonState={};
+function renderLesson(key){
+  const L=LESSON[key]; const [wk,LL]=key.split("-"); const w=+wk.slice(1);
+  const st=(lessonState[key] ||= {quiz:{}});
+  const ctx={fig:0, st};
+  const c=h("div",{style:"display:grid;gap:16px"});
+  c.append(h("div",{},h("button",{class:"btn",onclick:()=>{openWeeks.add(w); go("modul-"+moduleOf(w).n);}},`← Zurück zu Woche ${pad(w)}`)));
+  c.append(h("div",{class:"mhead"},
+    h("span",{class:"eyebrow",text:`Modul ${moduleOf(w).n} · Woche ${pad(w)} · ${LESSONS[LL]} · ${L.dur}`}),
+    h("h2",{text:L.title}), h("p",{class:"q",text:L.q})));
+  const grid=h("div",{class:"lesson-grid"}), main=h("div",{style:"display:grid;gap:16px;min-width:0"});
+  L.sections.forEach((s,i)=>{
+    main.append(h("section",{class:"panel tsec",id:`sec-${i}`}, h("span",{class:"min",text:s.min}), h("h2",{text:s.title}), ...s.blocks.map(b=>block(b,ctx))));
+  });
+  // Selbstcheck
+  const quiz=h("div",{}), scoreEl=h("p",{class:"fb"});
+  const score=()=>{ const n=L.quiz.filter((q,i)=>st.quiz[i]===q.a).length; scoreEl.textContent=`${n} von ${L.quiz.length} richtig`; };
+  L.quiz.forEach((q,qi)=>{
+    const box=h("div",{class:"qq"},h("b",{text:`${qi+1}. ${q.q}`})), opts=h("div",{class:"opts"}), fb=h("p",{class:"fb"});
+    const paint=()=>{ const sel=st.quiz[qi]; [...opts.children].forEach((b,oi)=>{ b.classList.toggle("right",sel===q.a&&oi===q.a); b.classList.toggle("wrong",sel===oi&&oi!==q.a); }); fb.textContent= sel==null?"": sel===q.a?"Richtig. "+q.e:"Noch nicht. Versuch es nochmals."; };
+    q.o.forEach((o,oi)=>opts.append(h("button",{class:"opt",onclick:()=>{st.quiz[qi]=oi; paint(); score();}},o)));
+    box.append(opts,fb); quiz.append(box); paint();
+  });
+  score();
+  main.append(h("section",{class:"panel tsec",id:"sec-check"}, h("span",{class:"min",text:L.checkMin+" · Sicherung"}), h("h2",{text:"Selbstcheck"}),
+    h("p",{text:"Beantworte die Fragen ohne nachzuschauen. Bei einer falschen Antwort kannst du es nochmals versuchen."}), quiz, scoreEl,
+    h("div",{class:"merk"},h("span",{class:"eyebrow",text:"Das nimmst du mit"}),h("ul",{class:"list"},...L.summary.map(x=>h("li",{},...rich(x)))))));
+  // Navigation
+  const keys=Object.keys(LESSON), idx=keys.indexOf(key), prev=keys[idx-1], next=keys[idx+1];
+  const label=k=>{ const [ww,l]=k.split("-"); return `W${pad(+ww.slice(1))} · ${l==="A"?"L1":"L2"} · ${LESSON[k].title}`; };
+  main.append(h("div",{class:"lnav"},
+    prev? h("button",{class:"btn",onclick:()=>go(routeOf(prev))},"← "+label(prev)) : h("span",{}),
+    next? h("button",{class:"btn primary",onclick:()=>go(routeOf(next))},label(next)+" →") : h("span",{})));
+  // Seitenspalte
+  const side=h("aside",{class:"side"});
+  const jump=id=>()=>document.getElementById(id)?.scrollIntoView({behavior:reduced()?"auto":"smooth"});
+  side.append(h("div",{class:"panel"},h("span",{class:"eyebrow",text:"Ablauf · "+L.dur}),
+    h("div",{},...L.sections.map((s,i)=>h("button",{class:"tl",onclick:jump(`sec-${i}`)},h("span",{class:"mono",text:s.min.split(" ·")[0].replace(" Min.","")}),h("b",{text:s.title}))),
+      h("button",{class:"tl",onclick:jump("sec-check")},h("span",{class:"mono",text:L.checkMin.replace(" Min.","")}),h("b",{text:"Selbstcheck"})))));
+  side.append(h("div",{class:"panel"},h("span",{class:"eyebrow",text:"Lernziele · Pablo kann …"}),h("ul",{class:"list"},...L.goals.map(g=>h("li",{text:g})))));
+  side.append(h("div",{class:"panel"},h("span",{class:"eyebrow",text:"Begriffe"}),h("dl",{class:"gloss"},...L.gloss.flatMap(([a,b])=>[h("dt",{text:a}),h("dd",{text:b})]))));
+  side.append(h("div",{class:"panel"},h("span",{class:"eyebrow",text:"Material · Lehrperson"}),h("ul",{class:"list"},...L.material.map(m=>h("li",{text:m}))),
+    h("p",{class:"note",text:"Vertiefungen sind freiwillig. Wird die Zeit knapp, gehören sie in den selbständigen Teil."})));
+  const mlessons=keys.filter(k=>moduleOf(+k.split("-")[0].slice(1))===moduleOf(w));
+  side.append(h("div",{class:"panel"},h("span",{class:"eyebrow",text:`Alle Lektionen · Modul ${moduleOf(w).n}`}),
+    h("div",{class:"llist"},...mlessons.map(k=>h("button",{"aria-current":String(k===key),onclick:()=>go(routeOf(k))},h("span",{class:"mono",text:`W${pad(+k.split("-")[0].slice(1))} ${k.endsWith("A")?"L1":"L2"}`}),h("span",{text:LESSON[k].title}))))));
+  grid.append(main,side); c.append(grid);
+  return c;
+}
+const routeOf=k=>"theorie-"+k.toLowerCase();
+const keyOf=r=>{ const m=/^theorie-(w\d+)-([ab])$/.exec(r); return m? `${m[1]}-${m[2].toUpperCase()}` : null; };
+
+/* =============== Lektionen Modul 1 =============== */
+const mpRows=[["Kamera L",6000,4000],["Kamera M",4496,3000],["Kamera S",2992,2000],["Smartphone",4032,3024],["Full HD",1920,1080],["4K UHD",3840,2160]];
+const nf=(v,d=1)=>v.toLocaleString("de-CH",{minimumFractionDigits:d,maximumFractionDigits:d});
+
+const LESSON={
+/* ---------------- W1 · L1 ---------------- */
+"w1-A":{title:"Vom Licht zur Zahl", q:"Was passiert zwischen dem Drücken des Auslösers und der fertigen Datei?", dur:"45 Min.", checkMin:"41–45 Min.",
+ goals:["erklären, wie der Sensor aus Licht eine Zahl macht","beschreiben, wie mit dem Bayer-Filter Farben entstehen","Bit, Byte und das Binärsystem erklären und Zahlen bis 255 umrechnen","die Datenmenge eines Fotos aus Pixelzahl und Farbkanälen berechnen"],
+ gloss:[["Pixel","kleinstes Bildquadrat, 3 Zahlen (R, G, B)"],["Sensor","Chip mit Millionen Fotodioden"],["Fotodiode","misst die Lichtmenge an einer Stelle"],["A/D-Wandler","macht aus Spannung eine ganze Zahl"],["Bayer-Filter","Farbmosaik über dem Sensor"],["Bit","0 oder 1"],["Byte","8 Bit, 256 Werte"],["Farbkanal","Graustufenbild für Rot, Grün oder Blau"]],
+ material:["Kamera mit geladenem Akku","Lupe oder Smartphone-Makro: Bildschirm aus der Nähe ansehen","8 Karten mit 1, 2, 4 … 128 Punkten als Binärkarten zum Anfassen"],
+ sections:[
+  {min:"0–5 Min. · Einstieg", title:"Zoom ins Foto", blocks:[
+    ["p","Für dich ist das unten ein Sonnenuntergang. Der Computer sieht etwas ganz anderes. Klicke auf eine Stelle im Foto, zum Beispiel auf den Rand der Sonne, und schau, was dort gespeichert ist."],
+    ["explore","Zoom bis auf die Zahlen","zoom"],
+    ["p","Ein digitales Foto ist ein Raster aus kleinen Quadraten, den **Pixeln**. Jedes Pixel ist nichts anderes als drei Zahlen: wie viel Rot, wie viel Grün und wie viel Blau. In dieser Lektion klären wir, woher diese Zahlen kommen."]]},
+  {min:"5–13 Min. · Teil 1", title:"Licht in der Kamera", blocks:[
+    ["fig","camera","Querschnitt einer Kamera","Das Licht vom Motiv wird vom Objektiv gebündelt und fällt auf den Sensor. Blende und Verschluss bestimmen, wie viel und wie lange."],
+    ["p","Jeder Punkt des Motivs sendet Licht aus. Das **Objektiv** lenkt diese Strahlen so um, dass sie sich auf dem **Sensor** wieder zu einem scharfen Bild treffen. Weil sich die Strahlen dabei kreuzen, steht das Bild auf dem Sensor auf dem Kopf. Der Prozessor dreht es später einfach um."],
+    ["p","Die **Blende** ist ein verstellbares Loch: Je grösser es ist, desto mehr Licht kommt durch. Der **Verschluss** öffnet sich für eine bestimmte Zeit, zum Beispiel 1/125 Sekunde. Beides zusammen bestimmt die Lichtmenge auf dem Sensor. In Modul 3 rechnen wir damit."],
+    ["merk","Die Kamera sammelt Licht. Wie viel Licht ankommt, bestimmen Blende und Verschlusszeit."],
+    ["praxis","Praxis · am Gerät",["Das Programmrad bestimmt, wer Blende und Zeit wählt: du oder die Kamera.",
+      ["table",["Modus","Du wählst","Kamera wählt","Geeignet für"],[["Auto","nichts","alles","Schnappschüsse"],["P","ISO, Blitz","Blende + Zeit","den Einstieg"],["A / Av","Blende","Zeit","Porträts, Landschaften"],["S / Tv","Zeit","Blende","Sport, Bewegung"],["M","alles","nichts","volle Kontrolle"]]],
+      "Auslöser halb drücken: Die Kamera stellt scharf und misst das Licht. Ganz drücken: Das Foto wird aufgenommen."]]]},
+  {min:"13–25 Min. · Teil 2", title:"Der Sensor macht aus Licht Zahlen", blocks:[
+    ["p","Der Sensor ist ein Chip mit Millionen winziger **Fotodioden**. Eine Kamera mit 24 Megapixeln hat rund 24 Millionen davon, jede nur etwa 4 Tausendstelmillimeter breit. Jede Fotodiode funktioniert wie ein Eimer, der Licht auffängt."],
+    ["fig","buckets","Fotodioden als Lichteimer","Während der Verschluss offen ist, sammelt jede Fotodiode Licht. Je mehr Licht, desto voller der Eimer und desto höher die gemessene Zahl."],
+    ["p","Genauer: Lichtteilchen (**Photonen**) schlagen in der Fotodiode Elektronen frei. Die Elektronen sammeln sich und erzeugen eine elektrische Spannung. Viel Licht bedeutet viele Elektronen und eine hohe Spannung."],
+    ["h3","Vom Messwert zur Zahl: der A/D-Wandler"],
+    ["p","Spannung ist stufenlos: Sie kann jeden beliebigen Wert haben. Ein Computer kann aber nur ganze Zahlen speichern. Der **A/D-Wandler** (analog → digital) teilt die Spannung deshalb in Stufen ein, wie eine Treppe. Wie viele Stufen es gibt, hängt von der Anzahl Bits ab."],
+    ["fig","adc","Der A/D-Wandler als Treppe","Mit 3 Bit gibt es nur 8 Stufen. Kameras arbeiten mit 12 oder 14 Bit, also 4'096 oder 16'384 Stufen pro Fotodiode."],
+    ["h3","Woher kommen die Farben?"],
+    ["p","Eine Fotodiode misst nur die Lichtmenge, keine Farbe. Darum liegt über dem Sensor ein Mosaik aus winzigen Farbfiltern, der **Bayer-Filter**. Jede Fotodiode sieht nur Rot, nur Grün oder nur Blau. Die Hälfte der Filter ist grün, weil unser Auge für Grün am empfindlichsten ist."],
+    ["fig","bayer","Bayer-Filter und Demosaicing","Der Prozessor schätzt für jedes Pixel die zwei fehlenden Farben aus den Nachbarn. So hat am Ende jedes Pixel drei Werte."],
+    ["flow",[["l","Photonen","Licht trifft auf"],["","Elektronen","sammeln sich"],["","Spannung","elektrisches Signal"],["","A/D-Wandler","macht eine Zahl"],["d","Rohdaten","12–14 Bit pro Fotodiode"],["d","Prozessor","Farben, Weissabgleich"],["d","JPEG-Datei","8 Bit pro Farbe"]]],
+    ["merk","Jede Fotodiode misst eine Lichtmenge. Der A/D-Wandler macht daraus eine Zahl. Der Bayer-Filter sorgt dafür, dass aus den Zahlen Farben werden."],
+    ["deep","Warum RAW-Dateien mehr können",["Eine RAW-Datei speichert die Rohdaten direkt vom A/D-Wandler: 14 Bit pro Fotodiode, also 16'384 Helligkeitsstufen. Ein JPEG rundet auf 8 Bit (256 Stufen) pro Farbe. Beim Bearbeiten, zum Beispiel beim Aufhellen dunkler Stellen, hat RAW deshalb viel mehr Reserven. Das schauen wir in Woche 6 genauer an."]]]},
+  {min:"25–37 Min. · Teil 3", title:"Bit & Byte: wie der Computer Zahlen speichert", blocks:[
+    ["p","Ein Computer besteht aus Milliarden winziger Schalter. Jeder kennt nur zwei Zustände: Strom an oder Strom aus, geschrieben als 1 und 0. Ein solcher Zustand heisst **Bit**. Mit jedem weiteren Bit verdoppeln sich die Möglichkeiten."],
+    ["formula","Anzahl Stufen = 2ⁿ     (n = Anzahl Bits)"],
+    ["table",["Bits","Rechnung","Stufen","Bedeutung im Foto"],[["1","2^1","2","hell oder dunkel"],["2","2^2","4","vier Graustufen"],["3","2^3","8","acht Stufen (Treppe oben)"],["8","2^8","256","256 Stufen: JPEG"],["14","2^14","16'384","16'384 Stufen: Kamera-RAW"]]],
+    ["merk","8 Bit sind 1 Byte. Ein Byte kann 256 verschiedene Werte speichern, von 0 bis 255. Darum gehen die Zahlen im Zoom oben nie über 255."],
+    ["h3","Das Binärsystem"],
+    ["p","Im Dezimalsystem hat jede Stelle den zehnfachen Wert der Stelle rechts davon (1, 10, 100 …). Im Binärsystem hat jede Stelle den doppelten Wert: 1, 2, 4, 8, 16, 32, 64, 128. Man zählt die Stellen zusammen, die auf 1 stehen."],
+    ["calc",[["Binärzahl","1011 0010"],["Stellen mit 1","128, 32, 16, 2"],["Summe = Dezimalzahl","178"]],"Beispielrechnung"],
+    ["explore","Ein Byte ist ein Graustufen-Pixel","byte","Klicke auf die Schalter. Die Fläche links zeigt das Pixel mit diesem Wert: 0 ist Schwarz, 255 ist Weiss."],
+    ["explore","Wie viele Bits braucht ein Foto?","depth","Verändere die Anzahl Bits pro Farbe. Bei wenigen Bits entstehen sichtbare Stufen im Himmel, genau wie bei der Treppe oben."]]},
+  {min:"37–41 Min. · Teil 4", title:"Vom Pixel zur Datei", blocks:[
+    ["p","Ein Farbfoto besteht eigentlich aus drei Graustufenbildern übereinander, den **Farbkanälen**. Hell bedeutet viel von dieser Farbe. Schau den Himmel an: Im Blau-Kanal ist er hell, im Rot-Kanal dunkler."],
+    ["figw","channels","Die drei Farbkanäle des Fotos","Jeder Kanal speichert pro Pixel 1 Byte. Zusammen ergeben sie die Farbe."],
+    ["p","Jetzt können wir ausrechnen, wie viele Daten ein Foto erzeugt. Als Beispiel nehmen wir eine Kamera mit 24 Megapixeln:"],
+    ["calc",[["Pixel: 6000 × 4000","24'000'000"],["× 3 Farbkanäle (R, G, B)","72'000'000 Werte"],["× 1 Byte pro Wert","72'000'000 Byte"],["÷ 1'000'000 = Megabyte","72 MB"]],"Beispielrechnung"],
+    ["p","Eine JPEG-Datei aus dieser Kamera ist aber nur etwa 8 bis 12 MB gross. Wie das geht, finden wir in Modul 2 heraus. In Woche 4 baust du diese Rechnung als Image Calculator in Excel."],
+    ["deep","RAW: weniger Werte, aber mehr Bits",["Eine RAW-Datei speichert pro Fotodiode nur einen Wert (wegen des Bayer-Filters), dafür mit 14 Bit: 24'000'000 × 14 Bit ÷ 8 = 42'000'000 Byte = 42 MB. Rechne nach: Warum ist das weniger als 72 MB, obwohl RAW genauer ist?"]]]}],
+ quiz:[
+  {q:"Was misst eine einzelne Fotodiode auf dem Sensor?", o:["die Farbe","die Lichtmenge","die Entfernung","die Schärfe"], a:1, e:"Sie misst nur, wie viel Licht ankommt. Die Farbe entsteht durch den Farbfilter davor."},
+  {q:"Was macht der A/D-Wandler?", o:["Er bündelt das Licht","Er macht aus einer Spannung eine ganze Zahl","Er speichert die Datei","Er dreht das Bild um"], a:1, e:"Er teilt die stufenlose Spannung in Stufen ein. Jede Stufe ist eine ganze Zahl."},
+  {q:"Warum hat der Bayer-Filter doppelt so viele grüne Felder?", o:["Grün ist billiger","Unser Auge ist für Grün am empfindlichsten","Pflanzen sind grün","Zufall"], a:1, e:"Unser Auge reagiert auf Grün am stärksten. Darum lohnt es sich, Grün genauer zu messen."},
+  {q:"Wie viele verschiedene Werte kann ein Byte darstellen?", o:["8","255","256","1024"], a:2, e:"1 Byte = 8 Bit = 2⁸ = 256 Werte, von 0 bis 255."},
+  {q:"Welche Dezimalzahl ist 0000 1010?", o:["2","10","20","1010"], a:1, e:"Die Stellen 8 und 2 sind an: 8 + 2 = 10."},
+  {q:"Ein Foto hat 4000 × 3000 Pixel mit je 3 Byte. Wie viele Daten sind das unkomprimiert?", o:["12 MB","36 MB","3,6 MB","120 MB"], a:1, e:"4000 × 3000 = 12 Mio. Pixel. Mal 3 Byte = 36 Mio. Byte = 36 MB."}],
+ summary:["Licht → Elektronen → Spannung → A/D-Wandler → Zahl.","Der Bayer-Filter macht aus Helligkeitswerten Farben.","Mit n Bits gibt es 2ⁿ Stufen. 1 Byte = 8 Bit = 256 Werte.","Ein Farbpixel = 3 Byte. Daraus lässt sich die Datenmenge berechnen."]},
+
+/* ---------------- W1 · L2 ---------------- */
+"w1-B":{title:"Excel-Einstieg: deine Fotos in Zahlen", q:"Wie viel Speicher brauchen deine Fotos zusammen?", dur:"45 Min.", checkMin:"40–45 Min.",
+ goals:["die Teile der Excel-Oberfläche benennen","Daten so eingeben, dass Excel damit rechnen kann","Formeln mit = und die Funktion SUMME schreiben","eine Tabelle lesbar formatieren und sinnvoll speichern"],
+ gloss:[["Zelle","ein Feld der Tabelle"],["Zelladresse","Spalte + Zeile, z. B. B7"],["Bereich","mehrere Zellen, z. B. B2:B11"],["Formel","Rechnung, beginnt mit ="],["Funktion","fertige Rechnung, z. B. SUMME()"],["Bearbeitungsleiste","zeigt, was wirklich in der Zelle steht"]],
+ material:["Laptop mit Excel","die 10 Fotos aus dem Fotoauftrag","Hinweis: Je nach Ländereinstellung trennt Excel Argumente mit ; oder ,"],
+ sections:[
+  {min:"0–5 Min. · Einstieg", title:"Von Hand oder mit Excel?", blocks:[
+    ["p","Du hast 10 Fotos gemacht. Wie viel Speicher brauchen sie zusammen? Bei 10 Fotos geht das noch im Kopf. Nach einem Ferientag hast du aber 300 Fotos, nach einem Jahr 5'000. Dann brauchst du ein Werkzeug, das für dich rechnet."],
+    ["praxis","Praxis · Dateigrössen finden",["**Windows:** Ordner öffnen → Ansicht → Details. Die Spalte «Grösse» zeigt jede Datei.","**Mac:** Ordner öffnen → Darstellung → Als Liste. Oder Datei anklicken und Cmd + I drücken.","Notiere die Grösse deiner 10 Fotos in MB."]]]},
+  {min:"5–15 Min. · Teil 1", title:"Die Excel-Oberfläche", blocks:[
+    ["fig","excelUI","Die Excel-Oberfläche","Jede Zelle hat eine Adresse. Die Bearbeitungsleiste zeigt, was wirklich in der aktiven Zelle steht, hier eine Formel."],
+    ["p","Eine Excel-Tabelle ist ein Gitter wie beim Spiel «Schiffe versenken». Die **Spalten** heissen A, B, C …, die **Zeilen** 1, 2, 3 … Wo sich eine Spalte und eine Zeile kreuzen, liegt eine **Zelle**. Ihre Adresse setzt sich aus Spaltenbuchstabe und Zeilennummer zusammen, zum Beispiel B7."],
+    ["p","Wichtig ist die **Bearbeitungsleiste**: In der Zelle B7 siehst du das Ergebnis 21.6, in der Leiste darüber die Formel, die es berechnet."],
+    ["merk","Jede Zelle hat eine Adresse aus Spaltenbuchstabe und Zeilennummer, zum Beispiel B7."]]},
+  {min:"15–30 Min. · Teil 2", title:"Daten eingeben und rechnen", blocks:[
+    ["steps",[["Überschriften","A1: «Foto», B1: «Grösse (MB)». Die Einheit steht in der Überschrift, nicht bei jeder Zahl."],["Dateinamen","A2 bis A11: die Namen deiner 10 Fotos."],["Grössen","B2 bis B11: nur die Zahlen, ohne «MB». Zahlen erscheinen rechtsbündig."],["Summe","A12: «Total». B12: **=SUMME(B2:B11)** und Enter drücken."],["Durchschnitt","A13: «Durchschnitt». B13: **=MITTELWERT(B2:B11)**"]]],
+    ["p","**B2:B11** heisst: alle Zellen von B2 bis B11. Der Doppelpunkt bedeutet «bis»."],
+    ["sheet",{title:"So sieht dein Blatt aus",cols:["A","B"],rows:[
+      [{v:"Foto",c:"h"},{v:"Grösse (MB)",c:"h"}],
+      ...[4.2,3.8,5.1,4.6,3.9,4.4,5.3,3.6,4.8,4.1].map((v,i)=>[`DSC_${String(i+1).padStart(4,"0")}.JPG`,{v:String(v),c:"in"}]),
+      [{v:"Total",c:"h"},{v:"43.8",f:"=SUMME(B2:B11)",c:"out"}],
+      [{v:"Durchschnitt",c:"h"},{v:"4.4",f:"=MITTELWERT(B2:B11)",c:"out"}]],
+      note:"Beispielwerte. Gelb: Eingaben, grün: Formeln. Klicke auf «Formeln anzeigen», um zu sehen, was in den Zellen steht."}],
+    ["fehler",[["Du tippst «4.2 MB» in die Zelle.","Excel hält das für Text und rechnet nicht damit. Erkennbar daran, dass der Eintrag linksbündig steht. Nur die Zahl eintippen."],["Die Formel erscheint als Text: SUMME(B2:B11)","Das Gleichheitszeichen fehlt. Jede Formel beginnt mit =."],["Das Total ist zu klein.","Der Bereich ist zu kurz, z. B. B2:B10. Prüfe den Bereich in der Bearbeitungsleiste."]]],
+    ["merk","Eine Formel beginnt immer mit =. Zahlen gibst du ohne Einheit ein, die Einheit gehört in die Überschrift."]]},
+  {min:"30–40 Min. · Teil 3", title:"Formatieren und speichern", blocks:[
+    ["list",["**Spaltenbreite:** Doppelklick auf die Linie zwischen den Spaltenköpfen A und B passt die Breite automatisch an.","**Überschriften fett:** Zeile 1 markieren, Ctrl + B (Mac: Cmd + B).","**Eine Dezimalstelle:** Zellen markieren → Start → Zahlenformat → Zahl, 1 Dezimalstelle.","**Rahmen:** Tabelle markieren → Start → Rahmen → Alle Rahmenlinien."]],
+    ["praxis","Praxis · Speichern",["Speichere die Datei unter einem Namen, den du in einem Jahr noch verstehst, zum Beispiel **2026-11-27_Fotogroessen.xlsx**. Warum dieses Datumsformat praktisch ist, lernst du in Woche 2."]],
+    ["deep","Rechnen wie Excel",["Excel kennt die Rechenzeichen + − * / und ^ (hoch). Es gilt wie in der Mathematik Punkt vor Strich: =10+2*3 ergibt 16, nicht 36. Mit Klammern bestimmst du die Reihenfolge: =(10+2)*3 ergibt 36.","Teste: Was ergibt =2^8? Woher kennst du diese Zahl?"]]]}],
+ quiz:[
+  {q:"Wie heisst die Zelle in Spalte C und Zeile 4?", o:["4C","C4","C:4","Zelle 34"], a:1, e:"Zuerst der Spaltenbuchstabe, dann die Zeilennummer."},
+  {q:"Du tippst «4.2 MB» in eine Zelle. Was passiert?", o:["Excel rechnet in MB","Excel behandelt es als Text und rechnet nicht damit","Excel rundet auf 4","Fehlermeldung"], a:1, e:"Mit Buchstaben wird der Eintrag zu Text. Die Einheit gehört in die Überschrift."},
+  {q:"Womit beginnt jede Formel?", o:["mit einer Zahl","mit =","mit SUMME","mit einem Leerschlag"], a:1, e:"Das = sagt Excel: Hier kommt eine Rechnung."},
+  {q:"Was bedeutet B2:B11?", o:["B2 und B11","alle Zellen von B2 bis B11","B2 geteilt durch B11","Zeile 2 bis 11 in allen Spalten"], a:1, e:"Der Doppelpunkt bedeutet «bis»."},
+  {q:"Was ergibt =2+3*4?", o:["20","14","24","9"], a:1, e:"Punkt vor Strich: 3 × 4 = 12, plus 2 = 14."}],
+ summary:["Zelladresse = Spalte + Zeile, z. B. B7.","Zahlen ohne Einheit eingeben, Einheit in die Überschrift.","Formeln beginnen mit =. SUMME und MITTELWERT rechnen über einen Bereich.","Die Bearbeitungsleiste zeigt, was wirklich in der Zelle steht."]},
+
+/* ---------------- W2 · L1 ---------------- */
+"w2-A":{title:"Speichergrössen & Ordnung", q:"Warum zeigt der Computer bei einer 1-TB-Festplatte nur 931 GB an?", dur:"45 Min.", checkMin:"40–45 Min.",
+ goals:["die Einheiten Byte bis Terabyte umrechnen","den Unterschied zwischen 1000 und 1024 erklären","Grössenordnungen von Foto- und Speicherdaten einschätzen","ein Ablagesystem mit sinnvollen Ordnern und Dateinamen anlegen"],
+ gloss:[["Kilo, Mega, Giga, Tera","je × 1000"],["KiB, MiB, GiB","binär, je × 1024"],["Zweierpotenz","2ⁿ, z. B. 2¹⁰ = 1024"],["ISO 8601","Datumsformat JJJJ-MM-TT"],["Führende Null","001 statt 1"]],
+ material:["Eine Festplatte oder SD-Karte mit Kapazitätsangabe","Laptop: Eigenschaften eines Laufwerks anzeigen","Eigene Fotos aus Woche 1"],
+ sections:[
+  {min:"0–7 Min. · Einstieg", title:"Wo sind die fehlenden Gigabytes?", blocks:[
+    ["p","Du kaufst eine Festplatte mit 1 TB. Windows zeigt aber nur 931 GB an. Fehlen da 69 GB? Wähle eine Kapazität und vergleiche."],
+    ["explore","Verpackung gegen Windows","units"],
+    ["p","Es fehlt nichts. Hersteller und Windows rechnen mit verschiedenen Einheiten, schreiben aber beide «GB». Um das zu verstehen, schauen wir uns die Einheiten genauer an."]]},
+  {min:"7–20 Min. · Teil 1", title:"Die Einheiten-Treppe", blocks:[
+    ["fig","unitStairs","Die Einheiten-Treppe","Jede Stufe ist 1000-mal grösser als die vorherige. Windows rechnet mit 1024."],
+    ["p","Die Vorsilben kennst du von Metern und Gramm: **Kilo** heisst 1000, **Mega** eine Million, **Giga** eine Milliarde, **Tera** eine Billion. Festplatten- und Kartenhersteller rechnen genau so."],
+    ["p","Computer zählen aber in Zweierpotenzen. 2¹⁰ = 1024 liegt nahe bei 1000. Darum hat man früher einfach 1024 Byte «1 Kilobyte» genannt. Heute heisst das korrekt **Kibibyte (KiB)**, aber Windows schreibt weiterhin «KB», «MB» und «GB». macOS rechnet seit 2009 mit 1000."],
+    ["table",["Einheit","Dezimal (Hersteller, macOS)","Binär (Windows)","Unterschied"],[["Kilobyte","1'000 Byte","1'024 Byte","2,4 %"],["Megabyte","1'000'000 Byte","1'048'576 Byte","4,9 %"],["Gigabyte","1'000'000'000 Byte","1'073'741'824 Byte","7,4 %"],["Terabyte","10¹² Byte","1'099'511'627'776 Byte","10,0 %"]]],
+    ["calc",[["1 TB laut Hersteller","1'000'000'000'000 Byte"],["÷ 1024 ÷ 1024 ÷ 1024","= ÷ 1'073'741'824"],["Windows zeigt","931,3 GB"]],"Beispielrechnung"],
+    ["merk","Hersteller rechnen in 1000er-Schritten, Windows in 1024er-Schritten. Je grösser die Einheit, desto grösser der Unterschied."],
+    ["deep","Warum gerade 1024?",["Speicherchips werden mit Adressleitungen angesteuert. Jede Leitung ist ein Bit, also verdoppelt jede zusätzliche Leitung die Anzahl Speicherzellen. 10 Leitungen ergeben 2¹⁰ = 1024 Zellen. Darum sind Arbeitsspeicher (RAM) immer Zweierpotenzen: 8, 16, 32 GB."]]]},
+  {min:"20–27 Min. · Teil 2", title:"Wie gross ist was?", blocks:[
+    ["p","Zahlen wie 72'000'000 Byte sind schwer vorstellbar. Diese Vergleiche helfen beim Schätzen:"],
+    ["table",["Grösse","Beispiel"],[["1 Byte","ein Buchstabe oder ein Grauwert (0–255)"],["1 KB","eine kurze Textnachricht"],["1 MB","ein Buch als reiner Text, oder ein kleines Webfoto"],["3–5 MB","ein Smartphone-Foto (JPEG)"],["8–12 MB","ein JPEG aus einer 24-MP-Kamera"],["25–50 MB","ein RAW-Foto"],["1 GB","rund 100 JPEGs aus deiner Kamera"],["1 TB","rund 100'000 JPEGs"]]],
+    ["merk","Ein Foto ist einige Megabyte gross. Ein Gigabyte fasst ungefähr hundert Fotos, ein Terabyte hunderttausend."]]},
+  {min:"27–40 Min. · Teil 3", title:"Ordnung im Fotoarchiv", blocks:[
+    ["p","Nach einem Jahr Fotografieren hast du tausende Dateien. Ohne System findest du nichts mehr. Ein gutes Ablagesystem hat wenige, klare Regeln."],
+    ["fig","folders","Ein Ablagesystem für Fotos","Ordner nach Jahr und Ereignis, Dateinamen nach Datum, Motiv und Nummer."],
+    ["list",["**Ordner:** Jahr → Datum und Ereignis.","**Dateinamen:** JJJJ-MM-TT_Motiv_Nummer, zum Beispiel 2026-11-14_Herbstwald_001.jpg.","**Keine Leerzeichen und Umlaute:** ä → ae, ö → oe, ü → ue. Manche Programme und Webseiten haben sonst Probleme.","**Führende Nullen:** 001, 002 … 010 statt 1, 2 … 10."]],
+    ["explore","Welches Format sortiert sich richtig?","sortnames","Der Computer sortiert Dateinamen Zeichen für Zeichen von links nach rechts. Wechsle das Format und beobachte die Reihenfolge."],
+    ["merk","Ein Dateiname nach dem Muster JJJJ-MM-TT sortiert sich von selbst zeitlich richtig. Nummern brauchen führende Nullen."],
+    ["praxis","Praxis · selbständig",["Lege deine Ablage an und benenne die Fotos aus Woche 1 nach dem neuen System um. Tipp: Windows kann mehrere Dateien auf einmal umbenennen (alle markieren → F2)."]]]}],
+ quiz:[
+  {q:"Wie viele Byte sind 1 Megabyte laut Hersteller?", o:["1'000","1'024","1'000'000","1'048'576"], a:2, e:"Mega = Million. Hersteller rechnen dezimal."},
+  {q:"Warum zeigt Windows bei 1 TB nur 931 GB?", o:["Ein Teil ist defekt","Windows rechnet mit 1024 statt 1000","Das Betriebssystem braucht 69 GB","Die Festplatte ist formatiert"], a:1, e:"Gleiche Anzahl Byte, aber durch 1024³ statt 1000³ geteilt."},
+  {q:"Wie gross ist 2¹⁰?", o:["100","512","1000","1024"], a:3, e:"2 × 2 × … (10-mal) = 1024."},
+  {q:"Welcher Dateiname sortiert sich zeitlich richtig?", o:["14.11.2026_Wald.jpg","Wald_November.jpg","2026-11-14_Wald.jpg","Wald.jpg"], a:2, e:"Jahr, Monat, Tag: Die wichtigste Stelle steht vorne."},
+  {q:"Warum «Bild_009» statt «Bild_9»?", o:["Es sieht schöner aus","Damit 10 nicht vor 2 einsortiert wird","Excel verlangt das","Damit die Datei kleiner wird"], a:1, e:"Der Computer vergleicht Zeichen für Zeichen: «1» kommt vor «2», also «10» vor «2»."}],
+ summary:["Kilo, Mega, Giga, Tera: je × 1000. Windows rechnet mit 1024.","1 TB = 931 GB in Windows, es fehlt nichts.","Ein Foto: einige MB. 1 GB: rund 100 Fotos.","Dateinamen: JJJJ-MM-TT_Motiv_001, ohne Leerzeichen und Umlaute."]},
+
+/* ---------------- W2 · L2 ---------------- */
+"w2-B":{title:"Excel: Speicherkarten-Rechner", q:"Wie viele Fotos passen auf deine Speicherkarte?", dur:"45 Min.", checkMin:"40–45 Min.",
+ goals:["mit Zellbezügen statt festen Zahlen rechnen","Potenzen mit ^ und POTENZ() berechnen","mit ABRUNDEN() sinnvoll runden","einen kleinen Rechner mit Eingabe- und Ergebnisbereich bauen"],
+ gloss:[["Zellbezug","Formel verweist auf eine Zelle, z. B. =B2*1000"],["POTENZ(a;n)","a hoch n, gleich wie a^n"],["ABRUNDEN(x;0)","schneidet Nachkommastellen ab"],["RUNDEN(x;1)","rundet kaufmännisch auf 1 Stelle"],["Eingabezelle","hier tippt der Benutzer Werte ein"]],
+ material:["Laptop mit Excel","Speicherkarte der eigenen Kamera (Kapazität ablesen)","Durchschnittliche Fotogrösse aus Woche 1"],
+ sections:[
+  {min:"0–5 Min. · Einstieg", title:"Schätzen, dann rechnen", blocks:[
+    ["p","Deine Speicherkarte hat 64 GB, ein Foto ist etwa 12 MB gross. Schätze zuerst: Wie viele Fotos passen darauf? 500? 5'000? 50'000?"],
+    ["calc",[["64 GB in MB","64 × 1000 = 64'000 MB"],["÷ 12 MB pro Foto","5'333,3"],["Abrunden (ein halbes Foto gibt es nicht)","5'333 Fotos"]],"Beispielrechnung"],
+    ["p","Diese Rechnung bauen wir heute in Excel, so dass sie für jede Karte und jede Kamera funktioniert."]]},
+  {min:"5–15 Min. · Teil 1", title:"Zellbezüge statt Zahlen", blocks:[
+    ["p","Du könntest in eine Zelle =64*1000/12 schreiben. Das Ergebnis stimmt, aber für eine andere Karte musst du die Formel neu schreiben. Besser: Die Zahlen stehen in eigenen Zellen, und die Formel verweist darauf, zum Beispiel =B2*1000/B3. Änderst du B2, rechnet Excel alles sofort neu."],
+    ["merk","Schreibe jede Zahl nur einmal in eine Zelle. Rechne mit dem Zellbezug, nicht mit der Zahl."],
+    ["h3","Potenzen in Excel"],
+    ["p","Für die Umrechnung brauchst du Potenzen: 1000³ für Giga, 1024³ für das, was Windows anzeigt. Excel kennt zwei Schreibweisen, die dasselbe ergeben: **=1000^3** oder **=POTENZ(1000;3)**."]]},
+  {min:"15–25 Min. · Teil 2", title:"Die Umrechnungstabelle", blocks:[
+    ["p","Mit einer kleinen Tabelle siehst du, wie der Unterschied zwischen 1000 und 1024 mit jeder Stufe wächst."],
+    ["sheet",{title:"Umrechnungstabelle",cols:["A","B","C","D","E"],rows:[
+      [{v:"Einheit",c:"h"},{v:"Stufe n",c:"h"},{v:"Dezimal (Byte)",c:"h"},{v:"Binär (Byte)",c:"h"},{v:"Unterschied",c:"h"}],
+      ...[["KB",1],["MB",2],["GB",3],["TB",4]].map(([u,n],i)=>{ const r=i+2, d=1000**n, b=1024**n; return [u,{v:String(n),c:"in"},{v:fmt(d),f:`=POTENZ(1000;B${r})`},{v:fmt(b),f:`=POTENZ(1024;B${r})`},{v:nf((b/d-1)*100)+" %",f:`=D${r}/C${r}-1`,c:"out"}]; })],
+      note:"Spalte E im Zahlenformat «Prozent» mit 1 Dezimalstelle."}],
+    ["p","Ab Gigabyte beträgt der Unterschied über 7 %. Genau das sind die «fehlenden» 69 GB bei einer 1-TB-Festplatte."]]},
+  {min:"25–40 Min. · Teil 3", title:"Der Speicherkarten-Rechner", blocks:[
+    ["steps",[["Eingaben","A2 «Kapazität Karte (GB)», B2: 64. A3 «Fotogrösse (MB)», B3: 12. Färbe B2 und B3 hellgelb: Das sind Eingabezellen."],["Kapazität in MB","B5: **=B2*1000**"],["Anzahl Fotos","B6: **=ABRUNDEN(B5/B3;0)**. Die 0 heisst: keine Nachkommastellen."],["Restplatz","B7: **=B5-B6*B3**"],["Was Windows anzeigt","B8: **=RUNDEN(B2*POTENZ(1000;3)/POTENZ(1024;3);1)**"],["Testen","Ändere B2 auf 128 und B3 auf 25 (RAW). Stimmen die Ergebnisse?"]]],
+    ["sheet",{title:"Speicherkarten-Rechner",cols:["A","B"],rows:[
+      [{v:"Eingaben",c:"h"},""],["Kapazität Karte (GB)",{v:"64",c:"in"}],["Fotogrösse (MB)",{v:"12",c:"in"}],[{v:"Ergebnisse",c:"h"},""],
+      ["Kapazität in MB",{v:"64000",f:"=B2*1000"}],["Anzahl Fotos",{v:"5333",f:"=ABRUNDEN(B5/B3;0)",c:"out"}],["Restplatz (MB)",{v:"4",f:"=B5-B6*B3"}],["Windows zeigt (GB)",{v:"59.6",f:"=RUNDEN(B2*POTENZ(1000;3)/POTENZ(1024;3);1)"}]],
+      note:"Gelb: Eingaben. Grün: das wichtigste Ergebnis."}],
+    ["fehler",[["Ergebnis 5.3 statt 5'333","GB und MB vermischt. Zuerst alles in dieselbe Einheit umrechnen (B5)."],["RUNDEN statt ABRUNDEN","RUNDEN macht aus 5'333,6 die Zahl 5'334. Das 5'334. Foto passt aber nicht mehr ganz auf die Karte."],["#DIV/0!","B3 ist leer oder 0. Excel kann nicht durch 0 teilen."]]],
+    ["deep","Die Speicherkarte im Video-Modus",["Ein 4K-Video braucht etwa 100 Megabit pro Sekunde. Achtung: Megabit, nicht Megabyte. Rechne um (÷ 8) und ergänze den Rechner: Wie viele Minuten Video passen auf die Karte?"]]]}],
+ quiz:[
+  {q:"Warum rechnet man mit =B2*1000 statt =64*1000?", o:["Es ist kürzer","Wenn B2 sich ändert, rechnet Excel automatisch neu","Excel kann sonst nicht rechnen","Es braucht weniger Speicher"], a:1, e:"Die Zahl steht nur einmal im Blatt. Alle Formeln passen sich an."},
+  {q:"Was ergibt =POTENZ(2;10)?", o:["20","100","1024","210"], a:2, e:"2 hoch 10 = 1024."},
+  {q:"Welche Funktion passt für «Wie viele ganze Fotos passen?»", o:["RUNDEN","ABRUNDEN","SUMME","MITTELWERT"], a:1, e:"Angefangene Fotos zählen nicht. ABRUNDEN schneidet ab."},
+  {q:"Was bedeutet #DIV/0! ?", o:["Datei beschädigt","Division durch 0 oder leere Zelle","Zahl zu gross","Formel ohne ="], a:1, e:"Excel kann nicht durch 0 teilen. Prüfe die Eingabezelle."},
+  {q:"64 GB, Fotos à 25 MB (RAW). Wie viele Fotos passen?", o:["2'560","2'500","25'600","256"], a:0, e:"64'000 ÷ 25 = 2'560."}],
+ summary:["Jede Zahl steht einmal in einer Eingabezelle, Formeln verweisen darauf.","Potenzen: =1000^3 oder =POTENZ(1000;3).","ABRUNDEN für ganze Stück, RUNDEN für Anzeigen.","Vor dem Rechnen alles in dieselbe Einheit bringen."]},
+
+/* ---------------- W3 · L1 ---------------- */
+"w3-A":{title:"Pixel & Auflösung", q:"Wie viele Pixel braucht ein gutes Foto?", dur:"45 Min.", checkMin:"40–45 Min.",
+ goals:["erklären, was Auflösung und Megapixel bedeuten","die Pixelzahl eines Fotos berechnen","Seitenverhältnisse erkennen und berechnen","die maximale Druckgrösse eines Fotos berechnen (Vertiefung)"],
+ gloss:[["Auflösung","Breite × Höhe in Pixeln"],["Megapixel (MP)","1 Million Pixel"],["Seitenverhältnis","Breite : Höhe, z. B. 3:2"],["ggT","grösster gemeinsamer Teiler"],["dpi / ppi","Punkte bzw. Pixel pro Zoll (2,54 cm)"]],
+ material:["Kamera mit Einstellung Bildgrösse S/M/L","eigenes Foto am Bildschirm auf 800 % vergrössern","Massband oder Lineal"],
+ sections:[
+  {min:"0–7 Min. · Einstieg", title:"Ab wann erkennst du das Bild?", blocks:[
+    ["p","Ziehe den Regler ganz nach links und dann langsam nach rechts. Ab wie vielen Pixeln erkennst du die Sonne? Ab wann die Berge?"],
+    ["explore","Das gleiche Foto in verschiedenen Auflösungen","resolution"],
+    ["p","Schon wenige hundert Pixel reichen, um das Motiv zu erkennen. Für feine Details, grosse Drucke oder einen späteren Bildausschnitt braucht es aber viel mehr."]]},
+  {min:"7–20 Min. · Teil 1", title:"Was Auflösung bedeutet", blocks:[
+    ["p","Die **Auflösung** gibt an, wie viele Pixel ein Bild breit und hoch ist, zum Beispiel 6000 × 4000. Multipliziert ergibt das die Pixelzahl. Weil die Zahlen so gross sind, rechnet man in **Megapixeln**: 1 MP = 1 Million Pixel."],
+    ["formula","Megapixel = Breite × Höhe ÷ 1'000'000"],
+    ["calc",[["6000 × 4000","24'000'000 Pixel"],["÷ 1'000'000","24 MP"]],"Beispielrechnung"],
+    ["table",["Gerät","Auflösung","Megapixel"],mpRows.map(([n,w,hh])=>[n,`${w} × ${hh}`,nf(w*hh/1e6)])],
+    ["p","Ein Full-HD-Bildschirm zeigt nur 2,1 Megapixel, ein 4K-Bildschirm 8,3. Ein 24-MP-Foto hat also viel mehr Pixel, als ein Bildschirm zeigen kann. Die Reserve brauchst du für Drucke und Ausschnitte."],
+    ["merk","Auflösung = Breite × Höhe in Pixeln. Megapixel = Pixelzahl ÷ 1 Million."]]},
+  {min:"20–30 Min. · Teil 2", title:"Das Seitenverhältnis", blocks:[
+    ["fig","aspect","Vier Seitenverhältnisse","Bei gleicher Höhe sind die Formate unterschiedlich breit."],
+    ["p","Das **Seitenverhältnis** beschreibt die Form eines Bildes. Du findest es, indem du Breite und Höhe durch ihren grössten gemeinsamen Teiler (ggT) teilst."],
+    ["calc",[["6000 : 4000","ggT = 2000"],["6000 ÷ 2000 : 4000 ÷ 2000","3 : 2"],["4032 : 3024","ggT = 1008 → 4 : 3"]],"Beispielrechnung"],
+    ["merk","Seitenverhältnis = Breite : Höhe, gekürzt mit dem ggT. Kameras haben meist 3:2, Smartphones 4:3, Bildschirme 16:9."]]},
+  {min:"30–40 Min. · Teil 3", title:"Pixel auf Papier", blocks:[
+    ["p","Beim Drucken werden Pixel zu Punkten auf Papier. Für ein scharfes Foto aus der Nähe braucht es etwa **300 Pixel pro Zoll** (1 Zoll = 2,54 cm). Ein Poster, das man aus Distanz anschaut, kommt mit 150 aus."],
+    ["formula","Druckbreite (cm) = Pixel ÷ dpi × 2,54"],
+    ["calc",[["6000 Pixel ÷ 300 dpi","20 Zoll"],["× 2,54","50,8 cm"],["4000 Pixel ÷ 300 dpi × 2,54","33,9 cm"],["Maximale Druckgrösse","ca. 51 × 34 cm"]],"Beispielrechnung"],
+    ["praxis","Praxis · am Gerät",["Stelle in der Kamera die Bildgrösse auf S, M und L und fotografiere jedes Mal dasselbe Motiv. Notiere Auflösung (Dateieigenschaften → Details) und Dateigrösse. Diese Werte brauchst du in Lektion 2."]],
+    ["deep","dpi oder ppi?",["Genau genommen heisst es **ppi** (pixels per inch), solange es um Pixel geht, und **dpi** (dots per inch), wenn der Drucker Tintenpunkte setzt. Im Alltag wird meist dpi für beides verwendet."]]]}],
+ quiz:[
+  {q:"Wie viele Megapixel hat ein Foto mit 4000 × 3000 Pixeln?", o:["7 MP","12 MP","120 MP","1,2 MP"], a:1, e:"4000 × 3000 = 12'000'000 = 12 MP."},
+  {q:"Wie viele Megapixel zeigt ein Full-HD-Bildschirm (1920 × 1080)?", o:["etwa 2 MP","etwa 8 MP","etwa 20 MP","1080 MP"], a:0, e:"1920 × 1080 = 2'073'600 Pixel."},
+  {q:"Welches Seitenverhältnis hat 6000 × 4000?", o:["4:3","16:9","3:2","1:1"], a:2, e:"Beide durch 2000 teilen: 3:2."},
+  {q:"Wie breit kann ein 3000 Pixel breites Foto bei 300 dpi gedruckt werden?", o:["10 Zoll = 25,4 cm","30 cm","3 cm","100 cm"], a:0, e:"3000 ÷ 300 = 10 Zoll, × 2,54 = 25,4 cm."},
+  {q:"Wozu braucht man mehr Pixel, als ein Bildschirm zeigt?", o:["für grosse Drucke und Ausschnitte","damit die Datei kleiner wird","für bessere Farben","gar nicht"], a:0, e:"Die Reserve erlaubt grosse Drucke und nachträgliches Zuschneiden."}],
+ summary:["Auflösung = Breite × Höhe, Megapixel = Pixel ÷ 1 Million.","Seitenverhältnis mit dem ggT kürzen: 6000 : 4000 = 3 : 2.","Druck: 300 dpi für scharfe Fotos, Breite = Pixel ÷ dpi × 2,54 cm.","Bildschirme zeigen 2–8 MP, Kameras haben 12–45 MP."]},
+
+/* ---------------- W3 · L2 ---------------- */
+"w3-B":{title:"Excel: Megapixel-Tabelle & relative Bezüge", q:"Wie rechnet Excel dieselbe Formel für viele Fotos auf einmal?", dur:"45 Min.", checkMin:"40–45 Min.",
+ goals:["eine Formel mit dem Ausfüllkästchen kopieren","erklären, was ein relativer Bezug ist","Ergebnisse mit RUNDEN() darstellen","das Seitenverhältnis mit GGT() als Text ausgeben (Vertiefung)"],
+ gloss:[["Relativer Bezug","passt sich beim Kopieren an (A2 → A3)"],["Ausfüllkästchen","kleines Quadrat unten rechts an der Zelle"],["RUNDEN(x;n)","rundet auf n Nachkommastellen"],["GGT(a;b)","grösster gemeinsamer Teiler"],["&","verbindet Texte"]],
+ material:["Laptop mit Excel","Werte aus dem S/M/L-Experiment"],
+ sections:[
+  {min:"0–5 Min. · Einstieg", title:"Einmal schreiben, hundertmal rechnen", blocks:[
+    ["p","Du hast drei Fotos in S, M und L gemacht. Für jedes willst du die Megapixel berechnen. Bei drei Fotos könntest du dreimal eine Formel tippen. Bei einer Liste mit 100 Kameras nicht mehr. Excel kann eine Formel kopieren und dabei selbst anpassen."]]},
+  {min:"5–17 Min. · Teil 1", title:"Relative Bezüge", blocks:[
+    ["fig","relref","Eine Formel nach unten kopieren","Excel verschiebt die Zellbezüge um so viele Zeilen, wie du die Formel verschiebst."],
+    ["p","In C2 steht =A2*B2/1000000. Excel merkt sich diese Formel eigentlich als «nimm die Zelle zwei Spalten links und multipliziere mit der Zelle eine Spalte links». Kopierst du sie eine Zeile tiefer, zeigt sie automatisch auf A3 und B3. Das nennt man einen **relativen Bezug**."],
+    ["steps",[["Formel schreiben","C2 anklicken, Formel eintippen, Enter."],["Ausfüllkästchen finden","C2 anklicken. Unten rechts am Rahmen ist ein kleines Quadrat."],["Ziehen oder Doppelklick","Quadrat nach unten ziehen. Oder doppelklicken: Excel füllt bis zur letzten Zeile mit Daten."]]],
+    ["merk","Beim Kopieren passt Excel die Zellbezüge an. Darum musst du eine Formel nur einmal schreiben."]]},
+  {min:"17–32 Min. · Teil 2", title:"Die Megapixel-Tabelle", blocks:[
+    ["sheet",{title:"Megapixel-Tabelle",cols:["A","B","C","D","E"],rows:[
+      [{v:"Bildgrösse",c:"h"},{v:"Breite (px)",c:"h"},{v:"Höhe (px)",c:"h"},{v:"Megapixel",c:"h"},{v:"Verhältnis",c:"h"}],
+      ...mpRows.map(([n,w,hh],i)=>{ const r=i+2; return [n,{v:String(w),c:"in"},{v:String(hh),c:"in"},{v:nf(w*hh/1e6),f:`=RUNDEN(B${r}*C${r}/1000000;1)`,c:"out"},{v:nf(w/hh,2),f:`=RUNDEN(B${r}/C${r};2)`}]; })],
+      note:"Werte für Kamera L/M/S sind typische Angaben einer 24-MP-Kamera. Trage deine eigenen Werte ein."}],
+    ["steps",[["Daten eintragen","Bildgrössen in A, Breite in B, Höhe in C."],["Megapixel","D2: **=RUNDEN(B2*C2/1000000;1)**, dann nach unten ausfüllen."],["Verhältnis als Dezimalzahl","E2: **=RUNDEN(B2/C2;2)**. 1,5 bedeutet 3:2, 1,33 bedeutet 4:3, 1,78 bedeutet 16:9."],["Vergleichen","Welche Bildgrösse reicht für einen 4K-Bildschirm?"]]],
+    ["fehler",[["In der Zelle steht #####","Die Spalte ist zu schmal. Doppelklick auf den Spaltenrand."],["Ergebnis 24000000 statt 24","Die Division durch 1'000'000 fehlt."],["Ab einer Zeile steht 0","Die Formel wurde über leere Zeilen kopiert. Excel rechnet mit leeren Zellen als 0."]]]]},
+  {min:"32–40 Min. · Teil 3", title:"Seitenverhältnis als Text", blocks:[
+    ["p","1,5 ist korrekt, aber Fotografen sagen «3:2». Excel kann das mit dem grössten gemeinsamen Teiler auch."],
+    ["formula","=B2/GGT(B2;C2) & \":\" & C2/GGT(B2;C2)"],
+    ["p","**GGT(B2;C2)** findet den grössten gemeinsamen Teiler, bei 6000 und 4000 also 2000. Das Zeichen **&** verbindet die Teile zu einem Text: 3 & \":\" & 2 ergibt «3:2»."],
+    ["deep","Warum klappt das bei Kamera M nicht?",["4496 × 3000 ergibt mit GGT «562:375». Die Kamera schneidet die Pixelzahl leicht ungerade zu. Das Verhältnis ist trotzdem fast genau 1,5. Überlege: Wie könnte man das Ergebnis sinnvoll runden?"]]]}],
+ quiz:[
+  {q:"In C2 steht =A2*B2. Was steht nach dem Kopieren in C5?", o:["=A2*B2","=A5*B5","=A3*B3","=C2*5"], a:1, e:"Die Formel wurde 3 Zeilen tiefer kopiert, also werden aus 2 jeweils 5."},
+  {q:"Wo findest du das Ausfüllkästchen?", o:["im Menü Start","unten rechts an der markierten Zelle","in der Bearbeitungsleiste","im Blattregister"], a:1, e:"Das kleine Quadrat unten rechts am Zellrahmen."},
+  {q:"Was zeigt ##### in einer Zelle?", o:["Fehler in der Formel","Die Spalte ist zu schmal","Die Zahl ist negativ","Die Datei ist kaputt"], a:1, e:"Die Zahl passt nicht in die Breite. Spalte verbreitern."},
+  {q:"Was ergibt =RUNDEN(13,488;1)?", o:["13","13,4","13,5","14"], a:2, e:"Auf eine Nachkommastelle gerundet: 13,5."},
+  {q:"Welches Verhältnis bedeutet der Wert 1,78?", o:["3:2","4:3","16:9","1:1"], a:2, e:"16 ÷ 9 = 1,78."}],
+ summary:["Relative Bezüge passen sich beim Kopieren an.","Formel einmal schreiben, mit dem Ausfüllkästchen nach unten ziehen.","RUNDEN(x;1) für saubere Anzeigen.","Verhältnis: 1,5 = 3:2 · 1,33 = 4:3 · 1,78 = 16:9."]},
+
+/* ---------------- W4 · L1 ---------------- */
+"w4-A":{title:"Farbe & Farbtiefe", q:"Wie entstehen 16 Millionen Farben aus drei Lämpchen?", dur:"45 Min.", checkMin:"40–45 Min.",
+ goals:["die additive Farbmischung mit Rot, Grün und Blau erklären","eine Farbe als drei Zahlen von 0 bis 255 beschreiben","die Anzahl Farben aus der Farbtiefe berechnen (2ⁿ)","die Dateigrösse mit B · H · F ÷ 8 berechnen"],
+ gloss:[["Subpixel","rotes, grünes oder blaues Lämpchen eines Bildschirm-Pixels"],["Additive Mischung","Licht addieren: R + G + B = Weiss"],["Farbtiefe","Bit pro Pixel, z. B. 24 Bit"],["Farbkanal","8 Bit für Rot, Grün oder Blau"],["Hexcode","Farbe als #RRGGBB"]],
+ material:["Lupe oder Smartphone-Kamera mit Zoom","weisser und farbiger Bildschirmhintergrund","Taschenrechner oder Excel"],
+ sections:[
+  {min:"0–7 Min. · Einstieg", title:"Der Bildschirm unter der Lupe", blocks:[
+    ["praxis","Praxis · Beobachtung",["Halte eine Lupe oder dein Smartphone (maximal gezoomt) ganz nah an einen weissen Bildschirm. Was siehst du? Und auf einer gelben Fläche?"]],
+    ["fig","subpixel","Bildschirm-Pixel unter der Lupe","Jedes Pixel besteht aus drei Lämpchen. Je heller jedes leuchtet, desto heller die Mischfarbe. Weiss ist kein eigenes Lämpchen."],
+    ["p","Weiss entsteht, wenn alle drei Lämpchen voll leuchten. Gelb entsteht aus Rot und Grün, ganz ohne gelbes Lämpchen. Dein Auge mischt die winzigen Punkte zu einer Farbe."]]},
+  {min:"7–20 Min. · Teil 1", title:"Additive Farbmischung", blocks:[
+    ["fig","additive","Additive Farbmischung","Wo sich zwei Lichtfarben überlagern, entstehen Gelb, Cyan und Magenta. In der Mitte addieren sich alle drei zu Weiss.",true],
+    ["p","Beim Malen mit Farbe wird es dunkler, je mehr Farben du mischst. Mit Licht ist es umgekehrt: Jede zusätzliche Lichtfarbe macht es heller. Darum heisst das **additive Farbmischung**. Bildschirme, Kameras und Projektoren arbeiten alle mit Rot, Grün und Blau, kurz **RGB**."],
+    ["explore","Mische deine eigene Farbe","rgb","Verschiebe die Regler. Jede Farbe ist genau drei Zahlen von 0 bis 255, also drei Byte."],
+    ["merk","Jede Bildschirmfarbe besteht aus drei Werten: Rot, Grün und Blau, je von 0 bis 255."]]},
+  {min:"20–30 Min. · Teil 2", title:"Farbtiefe: wie viele Farben?", blocks:[
+    ["p","Die **Farbtiefe** gibt an, wie viele Bit pro Pixel gespeichert werden. Mit der Formel 2ⁿ aus Woche 1 berechnest du, wie viele Farben das ergibt."],
+    ["table",["Farbtiefe","Aufbau","Rechnung","Farben"],[["1 Bit","schwarz oder weiss","2^1","2"],["8 Bit","Graustufen","2^8","256"],["24 Bit","RGB, je 8 Bit","2^24 = 256³","16'777'216"],["48 Bit","RGB, je 16 Bit","2^48","281 Billionen"]]],
+    ["p","Unser Auge unterscheidet nach gängigen Schätzungen etwa eine bis zehn Millionen Farben. 24 Bit reichen also für die Anzeige. 48 Bit nutzt man bei der Bearbeitung, damit beim starken Verändern keine Stufen entstehen."],
+    ["merk","Anzahl Farben = 2^Farbtiefe. 24 Bit = 3 × 8 Bit = rund 16,7 Millionen Farben."]]},
+  {min:"30–40 Min. · Teil 3", title:"Die Formel für die Dateigrösse", blocks:[
+    ["p","Jetzt hast du alle Bausteine: Pixelzahl aus Woche 3, Farbtiefe von heute, und 8 Bit = 1 Byte aus Woche 1."],
+    ["formula","Dateigrösse (Byte) = B · H · F ÷ 8"],
+    ["p","**B** = Breite in Pixeln, **H** = Höhe in Pixeln, **F** = Farbtiefe in Bit. Geteilt durch 8, weil 8 Bit ein Byte sind."],
+    ["calc",[["6000 × 4000","24'000'000 Pixel"],["× 24 Bit","576'000'000 Bit"],["÷ 8","72'000'000 Byte"],["÷ 1'000'000","72 MB"]],"Beispiel: 24-MP-Kamera"],
+    ["calc",[["4032 × 3024 × 24 ÷ 8","36'578'304 Byte"],["÷ 1'000'000","≈ 36,6 MB"]],"Beispiel: Smartphone"],
+    ["merk","Dateigrösse unkomprimiert = Breite × Höhe × Farbtiefe ÷ 8. Das ist die Formel für deinen Image Calculator."],
+    ["deep","Hexcodes lesen",["Webseiten schreiben Farben als **Hexcode**, zum Beispiel #5A6E48. Je zwei Zeichen sind ein Byte im 16er-System: 5A = 5 × 16 + 10 = 90, 6E = 110, 48 = 72. Das ist rgb(90, 110, 72), die Hopper-Farbe dieses Lehrgangs. Prüfe es mit dem Farbmischer oben."]]]}],
+ quiz:[
+  {q:"Welche Lämpchen leuchten bei Gelb auf dem Bildschirm?", o:["nur ein gelbes","Rot und Grün","Rot und Blau","alle drei"], a:1, e:"Rot + Grün ergibt bei Licht Gelb."},
+  {q:"Was ist rgb(255, 255, 255)?", o:["Schwarz","Weiss","Grau","Rot"], a:1, e:"Alle drei Lämpchen voll: Weiss."},
+  {q:"Wie viele Farben ergeben 24 Bit?", o:["24","256","16'777'216","48"], a:2, e:"2²⁴ = 256 × 256 × 256 = 16'777'216."},
+  {q:"Warum wird in der Formel durch 8 geteilt?", o:["wegen 8 Megapixeln","weil 8 Bit 1 Byte sind","weil es 8 Farben gibt","Rundung"], a:1, e:"Bit ÷ 8 = Byte."},
+  {q:"Wie gross ist ein unkomprimiertes 2000 × 1000-Bild mit 24 Bit?", o:["2 MB","6 MB","48 MB","24 MB"], a:1, e:"2'000'000 × 24 ÷ 8 = 6'000'000 Byte = 6 MB."}],
+ summary:["Licht mischt sich additiv: R + G + B = Weiss.","Eine Farbe = 3 Werte von 0 bis 255 = 3 Byte.","Anzahl Farben = 2^Farbtiefe. 24 Bit ≈ 16,7 Mio. Farben.","Dateigrösse = B · H · F ÷ 8."]},
+
+/* ---------------- W4 · L2 ---------------- */
+"w4-B":{title:"Excel: Image Calculator", q:"Wie baust du ein Werkzeug, das jemand ohne Erklärung bedienen kann?", dur:"45 Min.", checkMin:"40–45 Min.",
+ goals:["einen Rechner in Eingabe, Berechnung und Ergebnis gliedern","eine Auswahlliste mit der Datenüberprüfung erstellen","die Formel B · H · F ÷ 8 in Excel umsetzen","den Rechner mit echten Fotos testen und Abweichungen erklären"],
+ gloss:[["Datenüberprüfung","erlaubt nur bestimmte Eingaben"],["Auswahlliste","Dropdown mit festen Werten"],["Eingabebereich","Zellen, die der Benutzer ausfüllt"],["Ergebnisbereich","Formeln, die nicht überschrieben werden"],["Testfall","Eingabe mit bekanntem Ergebnis"]],
+ material:["Laptop mit Excel","Datei aus Woche 2 (Speicherkarten-Rechner)","3 eigene Fotos mit bekannter Auflösung und Dateigrösse"],
+ sections:[
+  {min:"0–5 Min. · Einstieg", title:"So soll dein Rechner funktionieren", blocks:[
+    ["p","Probiere diesen Rechner aus. Heute baust du ihn in Excel nach. Er wird der erste Baustein deines Photography Calculators."],
+    ["explore","Kontrollrechner","imgcalc","Verwende ihn später, um deine Excel-Ergebnisse zu prüfen."]]},
+  {min:"5–12 Min. · Teil 1", title:"Aufbau eines guten Rechners", blocks:[
+    ["fig","calcLayout","Eingabe, Berechnung, Ergebnis","Ein guter Rechner trennt klar, was der Benutzer eingibt und was Excel berechnet."],
+    ["list",["**Eingabezellen** haben eine eigene Farbe (in diesem Kurs hellgelb).","**Einheiten** stehen in einer eigenen Spalte neben dem Wert.","**Das wichtigste Ergebnis** ist hervorgehoben.","**Formeln** stehen nie in gelben Zellen."]],
+    ["merk","Ein fremder Benutzer muss sofort sehen, wo er etwas eintippen darf und wo das Ergebnis steht."]]},
+  {min:"12–32 Min. · Teil 2", title:"Schritt für Schritt bauen", blocks:[
+    ["sheet",{title:"Image Calculator",cols:["A","B","C"],rows:[
+      [{v:"Image Calculator",c:"h"},"",""],[{v:"Eingabe",c:"h"},"",""],
+      ["Breite",{v:"6000",c:"in"},"px"],["Höhe",{v:"4000",c:"in"},"px"],["Farbtiefe ▾",{v:"24",c:"in"},"Bit"],
+      [{v:"Ergebnis",c:"h"},"",""],
+      ["Pixel",{v:"24'000'000",f:"=B3*B4"},"px"],["Megapixel",{v:"24.0",f:"=RUNDEN(B7/1000000;1)"},"MP"],["Dateigrösse",{v:"72'000'000",f:"=B7*B5/8"},"Byte"],
+      ["Dateigrösse",{v:"72.0",f:"=B9/1000000",c:"out"},"MB"],["Fotos auf 64-GB-Karte",{v:"888",f:"=ABRUNDEN(64000/B10;0)"},"Stück"]],
+      note:"Klicke auf «Formeln anzeigen» und vergleiche mit deinem Blatt."}],
+    ["steps",[["Beschriftung","Spalte A: Bezeichnungen, Spalte C: Einheiten, wie oben."],["Eingaben","B3 und B4 mit Werten füllen, B3:B5 hellgelb färben."],["Auswahlliste","B5 anklicken → Daten → **Datenüberprüfung** → Zulassen: **Liste** → Quelle: **8;24;48** → OK. Jetzt erscheint ein Pfeil in der Zelle."],["Formeln","B7 bis B11 wie im Blatt oben. Arbeite von oben nach unten: Jede Formel baut auf der vorherigen auf."],["Ergebnis hervorheben","B10 fett und grün hinterlegen."],["Testfall","Gib 2000 × 1000 und 24 Bit ein. Ergebnis muss 6 MB sein."]]],
+    ["fehler",[["Die Liste zeigt «8;24;48» als einen Eintrag","Je nach Ländereinstellung trennt Excel mit Komma: 8,24,48."],["In der Liste steht «24 Bit»","Dann ist B5 Text und die Formel rechnet nicht. Nur Zahlen in die Liste, die Einheit steht in C5."],["Jemand überschreibt eine Formel","Kommt in Woche 16: Blattschutz. Bis dahin: nur in gelbe Zellen tippen."]]]]},
+  {min:"32–40 Min. · Teil 3", title:"Testen mit echten Fotos", blocks:[
+    ["p","Ein Werkzeug ist erst fertig, wenn es getestet ist. Gib die Auflösung von drei deiner Fotos ein und vergleiche das Ergebnis mit der echten Dateigrösse."],
+    ["table",["Foto","berechnet","echte JPEG-Datei","Verhältnis"],[["DSC_0001","72,0 MB","9,8 MB","7,3 : 1"],["DSC_0002","72,0 MB","11,2 MB","6,4 : 1"],["Smartphone","36,6 MB","3,1 MB","11,8 : 1"]]],
+    ["p","Beispielwerte. Die echte Datei ist 6- bis 12-mal kleiner. Dein Rechner ist trotzdem richtig: Er berechnet die unkomprimierten Daten. Die JPEG-Datei ist komprimiert. Wie das funktioniert, ist die grosse Frage von Modul 2."],
+    ["merk","Dein Image Calculator rechnet die Rohdatenmenge. JPEG-Dateien sind kleiner, weil sie komprimiert sind."],
+    ["deep","Spalte für das Verhältnis",["Ergänze eine Spalte, die das Verhältnis berechnet: =RUNDEN(berechnet/echt;1). Welches deiner Fotos lässt sich am stärksten komprimieren? Hast du eine Vermutung, warum?"]]]}],
+ quiz:[
+  {q:"Wozu dient die Datenüberprüfung mit einer Liste?", o:["Formeln prüfen","nur bestimmte Werte zulassen","Zellen färben","Datei speichern"], a:1, e:"Der Benutzer kann nur 8, 24 oder 48 wählen. Tippfehler sind ausgeschlossen."},
+  {q:"Welche Formel berechnet die Dateigrösse in Byte?", o:["=B3*B4*B5","=B3*B4*B5/8","=B3+B4+B5","=B3*B4/8"], a:1, e:"Breite × Höhe × Farbtiefe ÷ 8."},
+  {q:"Warum ist die echte JPEG-Datei kleiner als berechnet?", o:["Der Rechner hat einen Fehler","Die JPEG-Datei ist komprimiert","Die Kamera speichert weniger Pixel","Excel rundet"], a:1, e:"JPEG komprimiert die Daten. Das ist Thema von Modul 2."},
+  {q:"Welche Zellen färbst du hellgelb?", o:["Ergebnisse","Formeln","Eingaben","Überschriften"], a:2, e:"Gelb = hier darf der Benutzer etwas eingeben."},
+  {q:"Testfall 2000 × 1000 Pixel, 24 Bit. Welches Ergebnis ist richtig?", o:["2 MB","6 MB","48 MB","0,6 MB"], a:1, e:"2'000'000 × 24 ÷ 8 = 6'000'000 Byte = 6 MB."}],
+ summary:["Eingabe, Berechnung und Ergebnis klar trennen.","Auswahllisten über Daten → Datenüberprüfung → Liste.","Formel: =B3*B4*B5/8, dann ÷ 1'000'000 für MB.","Immer mit einem Testfall prüfen, dessen Ergebnis du kennst."]},
+
+/* ---------------- W5 · L1 ---------------- */
+"w5-A":{title:"Checkpoint: fertigstellen & Präsentation planen", q:"Ist dein Image Calculator bereit für andere, und kannst du ihn in 3 Minuten erklären?", dur:"45 Min.", checkMin:"40–45 Min.",
+ goals:["den Image Calculator mit einer Checkliste prüfen und verbessern","eine 3-Minuten-Präsentation in vier Teile gliedern","eine Kernaussage in einem Satz formulieren","die Präsentation mit Zeitmessung üben"],
+ gloss:[["Kernaussage","der eine Satz, der hängen bleiben soll"],["Einstieg","Frage oder Beobachtung, die neugierig macht"],["Visualisierung","Bild oder Skizze statt Text"],["Probedurchlauf","einmal laut und mit Zeitmessung üben"]],
+ material:["Image Calculator aus Woche 4","Whiteboard oder 1–2 Folien","Kamera oder Smartphone zum Filmen in Lektion 2"],
+ sections:[
+  {min:"0–15 Min. · Teil 1", title:"Qualitätscheck Image Calculator", blocks:[
+    ["p","Gehe die Liste durch und verbessere jeden Punkt, der noch nicht erfüllt ist. Lass danach eine andere Person den Rechner ohne Erklärung benutzen."],
+    ["table",["Kriterium","Prüffrage"],[["Eingaben","Sind alle Eingabezellen hellgelb und nur sie?"],["Auswahlliste","Lässt sich die Farbtiefe nur über die Liste wählen?"],["Einheiten","Steht neben jedem Wert eine Einheit?"],["Ergebnis","Ist die Dateigrösse in MB hervorgehoben?"],["Testfall","Ergibt 2000 × 1000 × 24 Bit genau 6 MB?"],["Eigene Fotos","Sind drei eigene Fotos mit echter Dateigrösse eingetragen?"],["Fehler","Erscheint kein #####, #WERT! oder #DIV/0!?"],["Dateiname","Ist die Datei nach dem Muster JJJJ-MM-TT_ gespeichert?"]]],
+    ["merk","Ein Werkzeug ist fertig, wenn eine andere Person es ohne Erklärung richtig benutzen kann."]]},
+  {min:"15–28 Min. · Teil 2", title:"Eine Präsentation in 3 Minuten", blocks:[
+    ["fig","presentPlan","Zeitplan für 3 Minuten","Die Erklärung bekommt die meiste Zeit, das Beispiel mit dem eigenen Foto macht sie greifbar."],
+    ["table",["Teil","Zeit","Inhalt (Beispiel)"],[["Frage","0:30","«Was sieht ein Computer, wenn er ein Foto speichert?»"],["Erklärung","1:30","Licht → Sensor → Zahl → Byte. Skizze vom Lichteimer an die Tafel."],["Beispiel","0:45","Zoom in ein eigenes Foto: hier sind die Zahlen. Image Calculator: 72 MB."],["Schluss","0:15","Kernsatz: «Ein Foto ist eine Liste von Zahlen, drei pro Pixel.»"]]],
+    ["merk","Eine Präsentation, eine Botschaft. Alles andere unterstützt diesen einen Satz."]]},
+  {min:"28–34 Min. · Teil 3", title:"Kernaussage und Bild", blocks:[
+    ["list",["**Kernaussage zuerst schreiben.** Ein Satz, den ein Laie versteht. Alles in der Präsentation führt zu diesem Satz.","**Ein Bild statt viel Text.** Die Skizze vom Lichteimer oder der Zoom ins eigene Foto erklärt mehr als jede Aufzählung.","**Jeden Fachbegriff erklären.** Wer «A/D-Wandler» sagt, erklärt in einem Satz, was er macht.","**Zum Publikum sprechen,** nicht zur Tafel."]],
+    ["fehler",[["Folien voller Text","Höchstens 6 Wörter pro Folie, dafür ein Bild."],["Fachbegriffe ohne Erklärung","Bei jedem Begriff fragen: Versteht das meine Grossmutter?"],["Zu schnell gesprochen","Nach jedem Teil bewusst eine Sekunde Pause."],["Zeit überschritten","Bei der Erklärung kürzen, nie beim Beispiel."]]]]},
+  {min:"34–40 Min. · Teil 4", title:"Probedurchlauf mit Zeitmessung", blocks:[
+    ["p","Halte die Präsentation einmal laut. Starte den Timer, wenn du beginnst. Er zeigt dir, in welchem Teil du gerade sein solltest."],
+    ["explore","3-Minuten-Timer","timer"],
+    ["praxis","Praxis · selbständig",["Übe die Präsentation bis zur nächsten Lektion noch zweimal, einmal vor einer Person, die nichts von Informatik weiss. Frage danach: Was hast du verstanden?"]]]}],
+ quiz:[
+  {q:"Wann ist der Image Calculator «fertig»?", o:["wenn er schön aussieht","wenn eine andere Person ihn ohne Erklärung richtig benutzt","wenn er viele Formeln hat","wenn er gespeichert ist"], a:1, e:"Der Test mit einer fremden Person zeigt, ob er verständlich ist."},
+  {q:"Welcher Teil bekommt in 3 Minuten am meisten Zeit?", o:["Frage","Erklärung","Beispiel","Schluss"], a:1, e:"Etwa 1:30 für die Erklärung."},
+  {q:"Was ist eine Kernaussage?", o:["die erste Folie","der eine Satz, der hängen bleiben soll","eine Liste aller Begriffe","die Quellenangabe"], a:1, e:"Ein Satz, den das Publikum mitnimmt."},
+  {q:"Die Zeit reicht nicht. Wo kürzt du?", o:["beim Beispiel","bei der Erklärung","beim Schluss","gar nicht, schneller sprechen"], a:1, e:"Das Beispiel macht die Erklärung verständlich. Kürze lieber Details in der Erklärung."}],
+ summary:["Checkliste durchgehen, dann Test mit einer fremden Person.","3 Minuten: Frage, Erklärung, Beispiel, Schluss.","Eine Präsentation, eine Kernaussage.","Laut üben, mit Zeitmessung."]},
+
+/* ---------------- W5 · L2 ---------------- */
+"w5-B":{title:"Präsentation & Rückblick Modul 1", q:"Was kannst du jetzt, und was willst du beim nächsten Mal besser machen?", dur:"45 Min.", checkMin:"38–45 Min.",
+ goals:["die 3-Minuten-Präsentation frei halten","die eigene Präsentation mit dem Feedback-Raster einschätzen","ein Video von sich selbst gezielt auswerten","die Zusammenhänge von Modul 1 in einer Kette erklären"],
+ gloss:[["Feedback-Raster","4 Kriterien mit Stufen 1–4"],["Selbsteinschätzung","eigene Bewertung vor dem Feedback"],["Füllwort","«äh», «also», «quasi»"],["Kompetenz","was du sicher anwenden kannst"]],
+ material:["Kamera oder Smartphone mit Stativ","Whiteboard oder Folien","Feedback-Raster im Dashboard (Modul 1)"],
+ sections:[
+  {min:"0–12 Min. · Teil 1", title:"Präsentation halten", blocks:[
+    ["steps",[["Vorbereiten (3 Min.)","Kamera aufstellen, Skizze an die Tafel, Image Calculator öffnen."],["Präsentieren (3 Min.)","Die Lehrperson filmt und misst die Zeit."],["Selbsteinschätzung (2 Min.)","Bevor du Feedback bekommst: Bewerte dich selbst mit dem Raster unten."],["Feedback (4 Min.)","Die Lehrperson trägt ihre Bewertung im Dashboard ein. Vergleicht beide Einschätzungen."]]]]},
+  {min:"12–20 Min. · Teil 2", title:"Das Feedback-Raster", blocks:[
+    ["p","Dieses Raster gilt für alle vier Präsentationen im Lehrgang. So siehst du, wie du dich von Stufe zu Stufe verbesserst."],
+    ["rubric",[
+      ["Aufbau","kein Aufbau erkennbar","Teile vorhanden, Reihenfolge unklar","Frage, Erklärung, Beispiel klar erkennbar","roter Faden, Schluss greift die Frage auf"],
+      ["Verständlichkeit","Fachbegriffe unerklärt","teilweise verständlich","Fachbegriffe erklärt, Laie versteht den Kern","Komplexes einfach erklärt, treffender Vergleich"],
+      ["Visualisierung","keine oder störend","vorhanden, wenig hilfreich","unterstützt die Erklärung","Bild trägt die Kernaussage, eigenes Foto"],
+      ["Auftreten","abgelesen, kein Blickkontakt","meist abgelesen","grösstenteils frei, Blickkontakt","frei, ruhiges Tempo, Pausen, Zeit eingehalten"]]],
+    ["merk","Das Ziel ist nicht 4 überall, sondern von Stufe zu Stufe besser zu werden."]]},
+  {min:"20–30 Min. · Teil 3", title:"Das Video auswerten", blocks:[
+    ["steps",[["Ohne Ton schauen","Achte nur auf Körpersprache: Wohin schaust du? Was machen deine Hände?"],["Nur hören","Achte auf Tempo, Pausen und Füllwörter. Zähle die «äh»."],["Notieren","Eine Stärke, die du behalten willst. Ein Ziel für Stufe 2 (Beratungsgespräch, 5 Min.)."]]],
+    ["p","Sich selbst zu sehen ist ungewohnt. Fast alle finden ihr Video zuerst peinlich. Nach dem zweiten Mal schaut man sachlicher hin, und genau dann wird es nützlich."]]},
+  {min:"30–38 Min. · Teil 4", title:"Rückblick: Modul 1 in einer Kette", blocks:[
+    ["fig","conceptMap","Modul 1 im Überblick","Jeder Baustein baut auf dem vorherigen auf. Am Ende steht dein Image Calculator."],
+    ["p","Erkläre die Kette einer Person in eigenen Worten, von links oben bis rechts unten. Wenn du an einer Stelle stockst, schau die Lektion dieser Woche noch einmal an."],
+    ["merk","Ein Foto ist gemessenes Licht: Pixel aus Zahlen, Zahlen aus Bits. Daraus lässt sich jede Dateigrösse berechnen.","Das Wichtigste aus Modul 1"],
+    ["praxis","Lernjournal",["Schreibe im Dashboard ins Lernjournal von Woche 5: Was nimmst du aus Modul 1 mit? Was willst du beim nächsten Vortrag besser machen?"]]]}],
+ quiz:[
+  {q:"Was misst eine Fotodiode?", o:["Farbe","Lichtmenge","Entfernung","Temperatur"], a:1, e:"Nur die Menge. Die Farbe kommt vom Bayer-Filter."},
+  {q:"Wie viele Werte hat ein Byte?", o:["8","255","256","1000"], a:2, e:"2⁸ = 256, von 0 bis 255."},
+  {q:"1 TB laut Hersteller. Was zeigt Windows?", o:["1000 GB","1024 GB","931 GB","900 GB"], a:2, e:"10¹² ÷ 1024³ ≈ 931."},
+  {q:"Wie viele Megapixel hat 6000 × 4000?", o:["10","24","240","2,4"], a:1, e:"24'000'000 Pixel = 24 MP."},
+  {q:"Welches Seitenverhältnis hat 4032 × 3024?", o:["3:2","4:3","16:9","1:1"], a:1, e:"ggT 1008: 4 : 3."},
+  {q:"Was ergibt rgb(255, 255, 0)?", o:["Weiss","Gelb","Cyan","Orange"], a:1, e:"Rot + Grün = Gelb."},
+  {q:"Formel für die unkomprimierte Dateigrösse in Byte?", o:["B + H + F","B × H × F","B × H × F ÷ 8","B × H ÷ 8"], a:2, e:"Breite × Höhe × Farbtiefe ÷ 8."},
+  {q:"Warum ist das JPEG kleiner als berechnet?", o:["Rechenfehler","Kompression","weniger Pixel","Excel rundet"], a:1, e:"Das schauen wir in Modul 2 an."}],
+ summary:["Präsentation: Selbsteinschätzung vor dem Feedback.","Video zweimal schauen: ohne Ton und nur hören.","Licht → Zahl → Bit → Pixel → Dateigrösse → Image Calculator.","Weiter geht es mit Modul 2: Warum ist ein JPEG so klein?"]}
+};
+const THEORY={}; Object.keys(LESSON).forEach(k=>THEORY[k]=routeOf(k));
+
+/* =============== Konzept & Standards =============== */
+function renderConcept(){
+  const c=h("div",{class:"concept"});
+  c.append(h("div",{class:"panel"},
+    h("span",{class:"eyebrow",text:"Pädagogische Grundidee"}),
+    h("h2",{text:"Informatik verstehen, nicht nur anwenden"}),
+    h("p",{text:"Pablo lernt Informatik als Verständnis der technischen und mathematischen Zusammenhänge hinter der Software. Die Fotografie dient als Experimentierfeld: Aus eigenen Fotos entstehen Daten, die er mit Excel verarbeitet, auswertet und interpretiert. Alle Aufgaben arbeiten auf ein gemeinsames Endprodukt hin, den Photography Calculator."}),
+    h("div",{class:"cycle"},...[["Fotografie","experimentieren"],["Mathematik","Zusammenhänge erkennen"],["Excel","berechnen und auswerten"],["Reflexion","dokumentieren und präsentieren"]].map(([a,b])=>h("div",{},h("b",{text:a}),h("span",{text:b}))))));
+
+  c.append(h("div",{class:"cols"},
+    h("div",{class:"panel"}, h("span",{class:"eyebrow",text:"Rahmen"}),
+      h("ul",{class:"list"},
+        h("li",{},"20 Wochen in 4 Modulen à 5 Wochen"),
+        h("li",{},"2–3 Lektionen pro Woche, total rund 50 Lektionen"),
+        h("li",{},"2 begleitete Lektionen und ein selbständiger Teil"),
+        h("li",{},"Jedes Modul endet mit Checkpoint und Präsentation"),
+        h("li",{},"Das nächste Modul öffnet sich nach den Pflichtaufgaben"))),
+    h("div",{class:"panel"}, h("span",{class:"eyebrow",text:"Wochenrhythmus"}),
+      h("ul",{class:"list"},
+        h("li",{},h("b",{text:"Lektion 1: "}),"Theorie nach Kursstandard, Experiment"),
+        h("li",{},h("b",{text:"Lektion 2: "}),"Excel-Baustein am Calculator"),
+        h("li",{},h("b",{text:"Selbständig: "}),"Fotoauftrag, Übung, Lernjournal, Vertiefung"))),
+    h("div",{class:"panel"}, h("span",{class:"eyebrow",text:"Gewichtung pro Woche"}),
+      h("div",{class:"bars"},...[["Theorie",20,""],["Experiment",25,"a"],["Projektarbeit",40,""],["Reflexion & Präsentation",15,"a"]].map(([t,v,cl])=>h("div",{class:"bar"},h("span",{text:t}),h("span",{},h("i",{class:cl,style:`width:${v/40*100}%`})),h("span",{class:"mono",text:v+" %"})))))));
+
+  /* Standards */
+  c.append(h("div",{class:"panel"},
+    h("span",{class:"eyebrow",text:"Kursstandard · Aufbau jeder Theorielektion"}),
+    h("h2",{text:"Jede Lektion folgt demselben Bauplan"}),
+    h("p",{text:"Pablo findet sich in jeder Lektion sofort zurecht, und neue Lektionen lassen sich schnell erstellen. Lektion 1 von Woche 1 ist das Referenzbeispiel."}),
+    h("ol",{class:"std-steps"},
+      ...[["Kopf","Leitfrage als echte Frage, Dauer, 3–4 Lernziele in der Form «Pablo kann …» (beobachtbar)."],
+        ["Einstieg mit Phänomen","Ein Bild, eine Beobachtung oder ein Experiment zum Ausprobieren. Erst das Staunen, dann der Begriff. Nie mit einer Definition beginnen."],
+        ["3–4 Erklärteile","Jeder Teil: Schaubild → kurzer Text (höchstens ca. 150 Wörter) → Merksatz. Fachbegriffe beim ersten Auftreten fett und im Glossar."],
+        ["Mindestens ein Experiment zum Ausprobieren","Pablo verändert einen Wert und sieht sofort die Wirkung (Regler, Schalter, Zoom)."],
+        ["Beispielrechnung mit echten Zahlen","Jede Formel wird Schritt für Schritt mit realen Kamerawerten durchgerechnet (z. B. 24 MP, 14 Bit)."],
+        ["Praxis","Ein Auftrag am Gerät oder mit eigenen Fotos."],
+        ["Vertiefung","«Genauer hingeschaut»: freiwillig, für schnelle Lernende oder den selbständigen Teil."],
+        ["Sicherung","Selbstcheck mit 5–6 Fragen und Erklärung zu jeder Antwort, Zusammenfassung, Begriffe, Material für die Lehrperson."]]
+        .map(([t,d])=>h("li",{},h("div",{},h("b",{text:t+". "}),d))))));
+
+  c.append(h("div",{class:"panel"},
+    h("span",{class:"eyebrow",text:"Kursstandard · Bausteine einer Lektion"}),
+    h("div",{class:"boxes"},
+      h("div",{class:"merk"},h("span",{class:"eyebrow",text:"Merksatz"}),h("p",{text:"Das Wichtigste in einem Satz. Pro Erklärteil einer."})),
+      h("div",{class:"deep"},h("span",{class:"eyebrow",text:"Genauer hingeschaut"}),h("p",{text:"Vertiefung, freiwillig. Zählt nicht für die Freischaltung."})),
+      h("div",{class:"praxis"},h("span",{class:"eyebrow",text:"Praxis"}),h("p",{text:"Auftrag an der Kamera oder mit eigenen Fotos."})),
+      h("div",{class:"calc"},h("span",{class:"eyebrow",text:"Beispielrechnung"}),h("div",{class:"row"},h("span",{text:"Schritt für Schritt"}),h("span",{class:"mono",text:"= Ergebnis"}))),
+      h("div",{class:"explore"},h("span",{class:"eyebrow",text:"Ausprobieren"}),h("p",{class:"note",text:"Interaktives Experiment mit sofortiger Wirkung."})))));
+
+  c.append(h("div",{class:"cols"},
+    h("div",{class:"panel"}, h("span",{class:"eyebrow",text:"Kursstandard · Grafiken"}),
+      h("div",{class:"swatches"},
+        h("div",{class:"sw"},h("i",{style:"background:var(--amber)"}),h("span",{text:"Ocker: Licht und Physik"})),
+        h("div",{class:"sw"},h("i",{style:"background:var(--accent)"}),h("span",{text:"Hopper-Grün: Daten und Informatik"})),
+        h("div",{class:"sw"},h("i",{style:"background:var(--muted)"}),h("span",{text:"Grau: Geräteteile und Struktur"})),
+        h("div",{class:"sw"},h("i",{style:"background:linear-gradient(90deg,var(--ch-r) 33%,var(--ch-g) 33% 66%,var(--ch-b) 66%)"}),h("span",{text:"Rot, Grün, Blau: nur für Farbkanäle"}))),
+      h("ul",{class:"list"},
+        h("li",{},"Jede Grafik hat eine Nummer, einen Titel und eine Bildunterschrift mit der Aussage."),
+        h("li",{},"Beschriftung direkt in der Grafik, keine separate Legende."),
+        h("li",{},"Echte Grössenordnungen statt Fantasiewerte. Vereinfachungen werden genannt."))),
+    h("div",{class:"panel"}, h("span",{class:"eyebrow",text:"Kursstandard · Sprache & Qualität"}),
+      h("ul",{class:"list"},
+        h("li",{},"Du-Form, kurze Sätze, aktive Verben."),
+        h("li",{},"Erst das Phänomen, dann der Fachbegriff."),
+        h("li",{},"Jede Lektion verbindet Fotografie, Mathematik und Informatik."),
+        h("li",{},"Inhalte werden fachlich geprüft. Vereinfachungen werden als solche markiert."),
+        h("li",{},"Jede Lektion verweist auf frühere und spätere Wochen, damit Pablo den roten Faden sieht.")))));
+
+  c.append(h("div",{class:"panel"},
+    h("span",{class:"eyebrow",text:"Modulübersicht"}),
+    h("div",{class:"tbl"}, h("table",{},
+      h("thead",{},h("tr",{},...["Modul","Wochen","Leitfrage","Baustein","Präsentation"].map(x=>h("th",{text:x})))),
+      h("tbody",{},...MODULES.map(m=>h("tr",{},
+        h("td",{},h("b",{text:`${m.n} · ${m.name}`})),
+        h("td",{class:"mono",text:`${pad(m.weeks[0])}–${pad(m.weeks[4])}`}),
+        h("td",{text:m.q}),
+        h("td",{text:PARTS.filter(p=>m.weeks.includes(p.w)).map(p=>p.t).join(", ")}),
+        h("td",{text:`${m.stage.t} (${m.stage.d})`}))))))));
+
+  const komp=[["Informatik","Digitale Daten und deren Verarbeitung verstehen"],["Excel","Selbständig funktionierende Berechnungstools entwickeln"],["Word","Professionelle technische Dokumentationen erstellen"],["PowerPoint","Präsentationen mit eigenen Bildern und verknüpften Daten gestalten"],["Mathematik","Formeln auf reale Problemstellungen übertragen"],["Fotografie","Technische Kameraeinstellungen bewusst einsetzen"],["Medienkompetenz","Dateiformate und Speicherlösungen situationsgerecht wählen"],["Präsentation","Technische Inhalte adressatengerecht und frei präsentieren"],["Selbständigkeit","Probleme analysieren, Lösungen entwickeln, testen und optimieren"]];
+  c.append(h("div",{class:"cols"},
+    h("div",{class:"panel"}, h("span",{class:"eyebrow",text:"Angestrebte Kompetenzen"}),
+      h("div",{class:"tbl"},h("table",{},h("tbody",{},...komp.map(([a,b])=>h("tr",{},h("td",{},h("b",{text:a})),h("td",{text:b}))))))),
+    h("div",{class:"panel"}, h("span",{class:"eyebrow",text:"Beurteilung (Vorschlag)"}),
+      h("p",{text:"Portfolio statt Prüfungen:"}),
+      h("ul",{class:"list"},
+        h("li",{},"Photography Calculator: Funktion, Korrektheit, Bedienbarkeit"),
+        h("li",{},"Technische Dokumentation in Word"),
+        h("li",{},"Vier Präsentationen mit dem Feedback-Raster, der Fortschritt zählt"),
+        h("li",{},"Lernjournal und Arbeitshaltung im selbständigen Teil")))));
+  return c;
+}
+
+
+/* =============== App: Offline, Installation, Sicherung =============== */
+async function doInstall(){ const e=window.__installPrompt; if(!e) return; e.prompt(); await e.userChoice.catch(()=>{}); window.__installPrompt=null; document.getElementById("install").hidden=true; render(); }
+function isStandalone(){ return matchMedia("(display-mode: standalone)").matches || navigator.standalone===true; }
+function installCard(){
+  if(isStandalone()) return null;
+  try{ if(localStorage.getItem("bub-install-hidden")==="1") return null; }catch(e){}
+  const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints>1);
+  const steps = ios ? ["In Safari öffnen.","Unten auf «Teilen» tippen (Quadrat mit Pfeil).","«Zum Home-Bildschirm» wählen und «Hinzufügen» tippen."]
+    : window.__installPrompt ? ["Auf «Jetzt installieren» klicken.","Bit & Blende erscheint als eigene App auf deinem Gerät."]
+    : ["In Chrome oder Edge öffnen.","Im Menü (⋮) «App installieren» oder in der Adresszeile auf das Installations-Symbol klicken."];
+  const row=h("div",{class:"row"});
+  if(window.__installPrompt) row.append(h("button",{class:"btn onband",onclick:doInstall},"Jetzt installieren"));
+  row.append(h("button",{class:"btn ghost",onclick:()=>{ try{ localStorage.setItem("bub-install-hidden","1"); }catch(e){} render(); }},"Ausblenden"));
+  return h("section",{class:"install"},
+    h("div",{style:"display:grid;gap:8px;min-width:0"},
+      h("span",{class:"eyebrow",style:"color:#E2BE7A",text:"Als App installieren"}),
+      h("h3",{text:"Bit & Blende auf dein Gerät holen"}),
+      h("p",{text:"Als App startet der Lehrgang mit eigenem Symbol, funktioniert offline und lädt neue Module automatisch. Dein Fortschritt bleibt dabei erhalten."}),
+      h("ol",{},...steps.map(t=>h("li",{text:t}))), row),
+    h("div",{class:"qr",title:"Mit dem Handy scannen"},h("img",{src:"icons/qr.png",alt:"QR-Code zur App"})));
+}
+const APP_VERSION="2026-12-01 · Dunkelkammer";
+function initApp(){
+  const ver=document.getElementById("ver"); if(ver) ver.textContent="Version "+APP_VERSION;
+  try{ navigator.storage?.persist?.(); }catch(e){}
+  if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  }
+  const ib=document.getElementById("install");
+  window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); window.__installPrompt=e; ib.hidden=false; if(route==="start") render(); });
+  ib.addEventListener("click",doInstall);
+  window.addEventListener("appinstalled",()=>{ window.__installPrompt=null; ib.hidden=true; render(); });
+  document.getElementById("exp").addEventListener("click",()=>{
+    const data=JSON.stringify({app:"bit-und-blende",saved:new Date().toISOString(),state},null,2);
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+    a.download=`bit-und-blende_fortschritt_${new Date().toISOString().slice(0,10)}.json`; document.body.append(a); a.click(); a.remove();
+    setSync("Sicherung heruntergeladen.");
+  });
+  document.getElementById("imp").addEventListener("change",async e=>{
+    const f=e.target.files[0]; if(!f) return;
+    try{
+      const j=JSON.parse(await f.text());
+      if(j.app!=="bit-und-blende"||!j.state) throw new Error("format");
+      ["done","unlocked","journal","ratings"].forEach(k=>{ state[k]= (j.state[k]&&typeof j.state[k]==="object") ? j.state[k] : {}; });
+      persist("done"); render(); setSync("Sicherung vom "+String(j.saved||"").slice(0,10)+" geladen.");
+    }catch(err){ setSync("Diese Datei ist keine gültige Sicherung von Bit & Blende."); }
+    e.target.value="";
+  });
+}
+
+/* =============== Routing =============== */
+function render(){
+  const y=window.scrollY;
+  clearInterval(timerHandle);
+  renderHead(); renderTabs();
+  const v=$("#view"); v.innerHTML="";
+  const lk=keyOf(route);
+  if(route==="konzept") v.append(renderConcept());
+  else if(lk && LESSON[lk]) v.append(renderLesson(lk));
+  else if(route.startsWith("modul-")) v.append(renderModule(MODULES[(+route.split("-")[1]||1)-1]));
+  else v.append(renderStart());
+  window.scrollTo(0,y);
+}
+function go(id){
+  route=id; try{ history.replaceState(null,"","#"+id); }catch(e){ location.hash=id; }
+  render(); const t=$("#tabs"); if(t.getBoundingClientRect().top<0) window.scrollTo(0, t.offsetTop-8);
+}
+function routeFromHash(){
+  const hsh=location.hash.slice(1);
+  const lk=keyOf(hsh);
+  route = (/^modul-[1-4]$/.test(hsh)||hsh==="konzept"||hsh==="start"||(lk&&LESSON[lk])) ? hsh : "start";
+}
+window.addEventListener("hashchange",()=>{ routeFromHash(); render(); });
+
+/* =============== Start =============== */
+try{ const s=JSON.parse(localStorage.getItem(LKEY)||"null"); if(s) Object.assign(state,s); }catch(e){}
+routeFromHash(); render();
+setSync("Dein Fortschritt wird auf diesem Gerät gespeichert."); initApp();
+
+(async()=>{
+  if(!window.claude?.use) return;
+  const [d,u] = await Promise.all([claude.use("db"), claude.use("user")]);
+  if(u){ try{ canEdit = !!(await u.canEdit()); }catch(e){} }
+  if(!d){ render(); return; }
+  db=d; mode="db";
+  setSync("Verbinde …");
+  const to=setTimeout(()=>setSync("Fortschritt konnte nicht geladen werden. Seite später neu öffnen."),10000);
+  const sub=(path,apply)=>db.doc(path).onSnapshot(snap=>{
+    clearTimeout(to);
+    if(pending[path]>0) return;            /* eigene Schreibvorgänge laufen noch: lokalen Stand behalten */
+    const data=snap.exists?snap.data():null;
+    lastJson[path]=data?JSON.stringify(data):null;
+    apply(data?JSON.parse(JSON.stringify(data)):{});   /* veränderbare Kopie, das Original ist schreibgeschützt */
+    const active=document.activeElement;
+    if((active && active.tagName==="TEXTAREA") || keyOf(route)) renderHead(); else render();
+    setSync("Fortschritt wird gemeinsam gespeichert.");
+  },()=>{ clearTimeout(to); setSync("Fortschritt konnte nicht geladen werden."); });
+  sub("lehrgang/fortschritt", x=>{ state.done=x.done||{}; state.unlocked=x.unlocked||{}; });
+  sub("lehrgang/journal", x=>{ state.journal=x.entries||{}; });
+  sub("bewertung/module", x=>{ state.ratings=x.ratings||{}; });
+})();
+</script>
+</body>
+</html>
