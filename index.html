@@ -272,7 +272,7 @@ dl.gloss dd{margin:0;color:var(--muted)}
 /* Ergänzungen: Excel-Blätter, Schritte, Fehler, Diagramm-Klassen, Lektionsnavigation */
 .sheetwrap{display:grid;gap:8px}
 .sheetscroll{overflow-x:auto;border-radius:6px}
-table.sheet{border-collapse:collapse;font-family:var(--f-mono);font-size:.8rem;width:auto;min-width:100%}
+table.sheet{border-collapse:collapse;font-family:var(--f-body);font-size:.86rem;font-variant-numeric:tabular-nums;width:auto;min-width:100%}
 table.sheet th{background:var(--sunk);text-align:center;font-size:.7rem;padding:3px 8px;border:1px solid var(--line);letter-spacing:0;text-transform:none;color:var(--muted);font-weight:500}
 table.sheet td{border:1px solid var(--line);padding:4px 8px;background:var(--surface);white-space:nowrap;vertical-align:middle}
 table.sheet td.rn{background:var(--sunk);color:var(--muted);text-align:center;font-size:.7rem;padding:3px 6px}
@@ -280,17 +280,17 @@ table.sheet td.n{text-align:right;font-variant-numeric:tabular-nums}
 table.sheet td.h{font-weight:600;font-family:var(--f-body)}
 table.sheet td.in{background:var(--amber-soft)}
 table.sheet td.out{background:var(--accent-soft);font-weight:600}
-table.sheet td.fx{color:var(--accent);text-align:left}
+table.sheet td.fx{color:var(--accent);text-align:left;font-family:var(--f-mono);font-size:.8rem}
 .steps{counter-reset:s;display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
 .steps li::before{content:counter(s);font-family:var(--f-mono);font-size:.8rem;background:var(--accent);color:var(--accent-ink);border-radius:50%;width:24px;height:24px;display:grid;place-content:center;margin-top:1px}
 .steps li b{display:block}
-.steps li>div,.fehler .fr span,.tsec p{min-width:0;overflow-wrap:anywhere}
+.steps li>div,.fehler .ferr span,.tsec p{min-width:0;overflow-wrap:anywhere}
 .fehler{border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;gap:8px}
 .fehler .eyebrow{color:var(--amber)}
-.fehler .fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px;font-size:.88rem;padding:6px 0;border-top:1px solid var(--line)}
-.fehler .fr span:first-child{font-weight:500}
-@media (max-width:560px){.fehler .fr{grid-template-columns:1fr}}
+.fehler .ferr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px;font-size:.88rem;padding:6px 0;border-top:1px solid var(--line)}
+.fehler .ferr span:first-child{font-weight:500}
+@media (max-width:560px){.fehler .ferr{grid-template-columns:1fr}.fehler .ferr:nth-child(2){display:none}.fehler .ferr:nth-child(3){border-top:0}.fehler .ferr span:last-child::before{content:"Lösung: ";font-weight:600;color:var(--ok)}}
 .figbody.narrow svg{min-width:0;max-width:400px}
 .dg .cellbg{fill:var(--surface);stroke:var(--line)}
 .dg .hdr{fill:var(--sunk);stroke:var(--line)}
@@ -1516,7 +1516,7 @@ function block(b,ctx){
     case "table": return h("div",{class:"tbl"},h("table",{},h("thead",{},h("tr",{},...a[0].map(x=>h("th",{text:x})))),h("tbody",{},...a[1].map(r=>h("tr",{},...r.map((x,i)=>h("td",i===0?{}:{},...(i===0?[h("b",{text:String(x)})]:rich(x)))))))));
     case "list": return h("ul",{class:"list"},...a[0].map(x=>h("li",{},...rich(x))));
     case "steps": return h("ol",{class:"steps"},...a[0].map(([t,d])=>h("li",{},h("div",{},h("b",{text:t}),...rich(d)))));
-    case "fehler": return h("div",{class:"fehler"},h("span",{class:"eyebrow",text:"Typische Fehler"}),h("div",{class:"fr",style:"border-top:0;padding-top:0"},h("span",{class:"note",text:"Problem"}),h("span",{class:"note",text:"Lösung"})),...a[0].map(([p,l])=>h("div",{class:"fr"},h("span",{},...rich(p)),h("span",{},...rich(l)))));
+    case "fehler": return h("div",{class:"fehler"},h("span",{class:"eyebrow",text:"Typische Fehler"}),h("div",{class:"ferr",style:"border-top:0;padding-top:0"},h("span",{class:"note",text:"Problem"}),h("span",{class:"note",text:"Lösung"})),...a[0].map(([p,l])=>h("div",{class:"ferr"},h("span",{},...rich(p)),h("span",{},...rich(l)))));
     case "flow": return h("div",{class:"flow"},...a[0].map(([c,t,s])=>h("div",{class:"st "+c},h("b",{text:t}),h("span",{text:s}))));
     case "fig": { ctx.fig++; return h("figure",{},h("div",{class:"figbody"+(a[3]?" narrow":""),html:FIG[a[0]]()}),h("figcaption",{},h("b",{text:`Abb. ${ctx.fig} · ${a[1]}. `}),a[2])); }
     case "explore": { const st=(ctx.st[a[1]] ||= {}); return h("div",{class:"explore"},h("span",{class:"eyebrow",text:"Ausprobieren · "+a[0]}),...(a[2]?[h("p",{class:"note",text:a[2]})]:[]),h("div",{class:"wid"},...WID[a[1]](st))); }

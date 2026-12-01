@@ -75,6 +75,8 @@ lückenlos bis zu `checkMin` aufgehen.
 - Beschriftung direkt in der Grafik, Titel und Aussage in der Bildunterschrift.
 - Echte Grössenordnungen; Vereinfachungen als solche benennen.
 - `&` in SVG-Text als `&amp;` schreiben.
+- Neue CSS-Klassen vorher mit `grep` auf Kollisionen prüfen. Kurze Namen sind schon belegt,
+  z. B. `fr` (Filmstreifen im Kopf), `ferr` (Zeile in «Typische Fehler»), `row`, `num`.
 
 ## 5. Sprache
 
